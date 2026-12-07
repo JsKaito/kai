@@ -40,7 +40,7 @@ class QolConfig {
     val warpMenu: WarpMenuConfig = WarpMenuConfig()
 
     @Expose
-    @ConfigOption(name = "Misc", desc = "The Chocolate Factory and Supercraft helpers.")
+    @ConfigOption(name = "Misc", desc = "The Chocolate Factory and Supercraft helpers, and scrollable item descriptions.")
     @Accordion
     val misc: MiscConfig = MiscConfig()
 
@@ -59,6 +59,11 @@ class QolConfig {
         @ConfigOption(name = "Supercraft From Sacks", desc = "After a Supercraft, add a button to the message that gets the item from your sacks.")
         @ConfigEditorBoolean
         var supercraftSacks: Boolean = true
+
+        @Expose
+        @ConfigOption(name = "Scrollable Tooltips", desc = "Hold Alt over an item and use the mouse wheel to move its description up and down.")
+        @ConfigEditorBoolean
+        var scrollableTooltips: Boolean = true
     }
 
     @Expose
