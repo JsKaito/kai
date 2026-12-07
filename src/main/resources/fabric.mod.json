@@ -1,0 +1,32 @@
+﻿{
+    "schemaVersion": 1,
+    "id": "kai",
+    "version": "${version}",
+    "name": "Kai",
+    "description": "Addons for Hypixel SkyBlock.",
+    "authors": [],
+    "license": "All-Rights-Reserved",
+    "environment": "client",
+    "entrypoints": {
+        "client": [
+            {
+                "adapter": "kotlin",
+                "value": "com.kai.Kai"
+            }
+        ],
+        "modmenu": [
+            "com.kai.compat.ModMenuIntegration"
+        ]
+    },
+    "mixins": [
+        "kai.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=${loader_version}",
+        "fabric-api": ">=${fabric_api_version}",
+        "fabric-language-kotlin": ">=1.14.2",
+        "hypixel-mod-api": ">=1.0.2",
+        "minecraft": "~${minecraft_version}",
+        "java": ">=25"
+    }
+}

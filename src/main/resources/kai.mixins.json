@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.kai.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AbstractContainerScreenAccessor",
+    "AbstractContainerScreenSlotMixin",
+    "ClientCommonPacketListenerImplMixin",
+    "ClientPacketListenerMixin",
+    "RenderPipelinesAccessor",
+    "RenderTypeAccessor",
+    "EntityGlowMixin",
+    "GameRendererMixin",
+    "GuiMixin",
+    "GuiRenderMixin",
+    "HotbarSlotMixin",
+    "ScoreboardLineMixin",
+    "MultiPlayerGameModeMixin",
+    "DropItemMixin",
+    "FullbrightMixin",
+    "HideInventoryEffectsMixin",
+    "KeyboardHandlerMixin",
+    "MouseHandlerMixin",
+    "SignEditScreenMixin",
+    "CommandDispatcherMixin",
+    "SoundEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

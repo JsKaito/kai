@@ -1,0 +1,326 @@
+{
+  "_comment": "Boss drops of every slayer per tier on the main Hypixel server (no Alpha-only drops), from the Hypixel SkyBlock wiki. Ids are the NEU item ids SkyHanni uses; attribute shards use ATTRIBUTE_SHARD_<ATTRIBUTE>;1 and are priced through the NEU bazaarstocks table.",
+  "slayers": {
+    "Revenant Horror": {
+      "source": "https://hypixelskyblock.minecraft.wiki/w/Revenant_Horror",
+      "tiers": {
+        "1": [
+          { "id": "REVENANT_FLESH", "name": "Revenant Flesh", "amount": "1-2", "chance": "100%" },
+          { "id": "DYE_MATCHA", "name": "Matcha Dye", "amount": "1", "chance": "0.00004%" }
+        ],
+        "2": [
+          { "id": "REVENANT_FLESH", "name": "Revenant Flesh", "amount": "4-8", "chance": "100%" },
+          { "id": "FOUL_FLESH", "name": "Foul Flesh", "amount": "1", "chance": "10%" },
+          { "id": "UNDEAD_CATALYST", "name": "Undead Catalyst", "amount": "1", "chance": "1%" },
+          { "id": "REVENANT_CATALYST", "name": "Revenant Catalyst", "amount": "1", "chance": "0.5%" },
+          { "id": "ZOMBIE_SLAYER_RUNE;1", "name": "Pestilence Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "DYE_MATCHA", "name": "Matcha Dye", "amount": "1", "chance": "0.0001%" }
+        ],
+        "3": [
+          { "id": "REVENANT_FLESH", "name": "Revenant Flesh", "amount": "8-16", "chance": "100%" },
+          { "id": "FOUL_FLESH", "name": "Foul Flesh", "amount": "1", "chance": "10%" },
+          { "id": "UNDEAD_CATALYST", "name": "Undead Catalyst", "amount": "1", "chance": "1%" },
+          { "id": "REVENANT_CATALYST", "name": "Revenant Catalyst", "amount": "1", "chance": "0.5%" },
+          { "id": "ZOMBIE_SLAYER_RUNE;1", "name": "Pestilence Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "ATTRIBUTE_SHARD_UNDEAD_ESSENCE;1", "name": "Revenant Shard", "amount": "1", "chance": "1%" },
+          { "id": "SMITE;6", "name": "Enchanted Book (Smite VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "BEHEADED_HORROR", "name": "Beheaded Horror", "amount": "1", "chance": "0.1%" },
+          { "id": "DYE_MATCHA", "name": "Matcha Dye", "amount": "1", "chance": "0.0002%" }
+        ],
+        "4": [
+          { "id": "REVENANT_FLESH", "name": "Revenant Flesh", "amount": "16-32", "chance": "100%" },
+          { "id": "FOUL_FLESH", "name": "Foul Flesh", "amount": "2", "chance": "10%" },
+          { "id": "UNDEAD_CATALYST", "name": "Undead Catalyst", "amount": "1", "chance": "1%" },
+          { "id": "REVENANT_CATALYST", "name": "Revenant Catalyst", "amount": "1", "chance": "0.5%" },
+          { "id": "ZOMBIE_SLAYER_RUNE;1", "name": "Pestilence Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "ATTRIBUTE_SHARD_UNDEAD_ESSENCE;1", "name": "Revenant Shard", "amount": "1", "chance": "1%" },
+          { "id": "SMITE;6", "name": "Enchanted Book (Smite VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "BEHEADED_HORROR", "name": "Beheaded Horror", "amount": "1", "chance": "0.1%" },
+          { "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1", "name": "Paragon Shard", "amount": "1", "chance": "0.1%" },
+          { "id": "SNAKE_RUNE;1", "name": "Snake Rune", "amount": "1", "chance": "0.15%" },
+          { "id": "FESTERING_MAGGOT", "name": "Festering Maggot", "amount": "1", "chance": "0.1%" },
+          { "id": "SCYTHE_BLADE", "name": "Scythe Blade", "amount": "1", "chance": "0.1%" },
+          { "id": "DYE_MATCHA", "name": "Matcha Dye", "amount": "1", "chance": "0.0004%" }
+        ],
+        "5": [
+          { "id": "REVENANT_FLESH", "name": "Revenant Flesh", "amount": "32-64", "chance": "100%" },
+          { "id": "FOUL_FLESH", "name": "Foul Flesh", "amount": "3", "chance": "10%" },
+          { "id": "UNDEAD_CATALYST", "name": "Undead Catalyst", "amount": "1", "chance": "1%" },
+          { "id": "REVENANT_CATALYST", "name": "Revenant Catalyst", "amount": "1", "chance": "0.5%" },
+          { "id": "ZOMBIE_SLAYER_RUNE;1", "name": "Pestilence Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "ATTRIBUTE_SHARD_UNDEAD_ESSENCE;1", "name": "Revenant Shard", "amount": "1", "chance": "1%" },
+          { "id": "SMITE;6", "name": "Enchanted Book (Smite VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "BEHEADED_HORROR", "name": "Beheaded Horror", "amount": "1", "chance": "0.1%" },
+          { "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1", "name": "Paragon Shard", "amount": "1", "chance": "0.2%" },
+          { "id": "SNAKE_RUNE;1", "name": "Snake Rune", "amount": "1", "chance": "0.15%" },
+          { "id": "FESTERING_MAGGOT", "name": "Festering Maggot", "amount": "1", "chance": "0.1%" },
+          { "id": "SCYTHE_BLADE", "name": "Scythe Blade", "amount": "1", "chance": "0.2%" },
+          { "id": "REVENANT_VISCERA", "name": "Revenant Viscera", "amount": "1", "chance": "10%" },
+          { "id": "SHARD_OF_THE_SHREDDED", "name": "Shredded Sinew", "amount": "1", "chance": "0.1%" },
+          { "id": "SEVERED_HAND", "name": "Severed Hand", "amount": "1", "chance": "0.075%" },
+          { "id": "WARDEN_HEART", "name": "Warden Heart", "amount": "1", "chance": "0.02%" },
+          { "id": "DYE_MATCHA", "name": "Matcha Dye", "amount": "1", "chance": "0.001%" }
+        ]
+      }
+    },
+    "Tarantula Broodfather": {
+      "source": "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Broodfather",
+      "tiers": {
+        "1": [
+          { "id": "TARANTULA_WEB", "name": "Tarantula Web", "amount": "1-2", "chance": "100%" },
+          { "id": "DYE_BRICK_RED", "name": "Brick Red Dye", "amount": "1", "chance": "0.00004%" }
+        ],
+        "2": [
+          { "id": "TARANTULA_WEB", "name": "Tarantula Web", "amount": "4-8", "chance": "100%" },
+          { "id": "TOXIC_ARROW_POISON", "name": "Toxic Arrow Poison", "amount": "8", "chance": "5%" },
+          { "id": "SPIDER_CATALYST", "name": "Spider Catalyst", "amount": "1", "chance": "1%" },
+          { "id": "BITE_RUNE;1", "name": "Bite Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "DYE_BRICK_RED", "name": "Brick Red Dye", "amount": "1", "chance": "0.0001%" }
+        ],
+        "3": [
+          { "id": "TARANTULA_WEB", "name": "Tarantula Web", "amount": "8-16", "chance": "100%" },
+          { "id": "TOXIC_ARROW_POISON", "name": "Toxic Arrow Poison", "amount": "16", "chance": "5%" },
+          { "id": "SPIDER_CATALYST", "name": "Spider Catalyst", "amount": "1", "chance": "1%" },
+          { "id": "BITE_RUNE;1", "name": "Bite Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "TARANTULA_CATALYST", "name": "Tarantula Catalyst", "amount": "1", "chance": "0.5%" },
+          { "id": "BANE_OF_ARTHROPODS;6", "name": "Enchanted Book (Bane of Arthropods VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "FLY_SWATTER", "name": "Fly Swatter", "amount": "1", "chance": "0.25%" },
+          { "id": "TARANTULA_TALISMAN", "name": "Tarantula Talisman", "amount": "1", "chance": "0.25%" },
+          { "id": "DYE_BRICK_RED", "name": "Brick Red Dye", "amount": "1", "chance": "0.0002%" }
+        ],
+        "4": [
+          { "id": "TARANTULA_WEB", "name": "Tarantula Web", "amount": "16-32", "chance": "100%" },
+          { "id": "TOXIC_ARROW_POISON", "name": "Toxic Arrow Poison", "amount": "32", "chance": "5%" },
+          { "id": "SPIDER_CATALYST", "name": "Spider Catalyst", "amount": "1", "chance": "1%" },
+          { "id": "BITE_RUNE;1", "name": "Bite Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "TARANTULA_CATALYST", "name": "Tarantula Catalyst", "amount": "1", "chance": "0.5%" },
+          { "id": "BANE_OF_ARTHROPODS;6", "name": "Enchanted Book (Bane of Arthropods VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "FLY_SWATTER", "name": "Fly Swatter", "amount": "1", "chance": "0.25%" },
+          { "id": "TARANTULA_TALISMAN", "name": "Tarantula Talisman", "amount": "1", "chance": "0.25%" },
+          { "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1", "name": "Paragon Shard", "amount": "1", "chance": "0.1%" },
+          { "id": "DARKNESS_WITHIN_RUNE;1", "name": "Darkness Within Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "VIAL_OF_VENOM", "name": "Vial of Venom", "amount": "1", "chance": "0.1%" },
+          { "id": "DIGESTED_MOSQUITO", "name": "Digested Mosquito", "amount": "1", "chance": "0.1%" },
+          { "id": "DYE_BRICK_RED", "name": "Brick Red Dye", "amount": "1", "chance": "0.0004%" }
+        ],
+        "5": [
+          { "id": "TARANTULA_WEB", "name": "Tarantula Web", "amount": "32-64", "chance": "100%" },
+          { "id": "TOXIC_ARROW_POISON", "name": "Toxic Arrow Poison", "amount": "64", "chance": "5%" },
+          { "id": "SPIDER_CATALYST", "name": "Spider Catalyst", "amount": "1", "chance": "1%" },
+          { "id": "BITE_RUNE;1", "name": "Bite Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "TARANTULA_CATALYST", "name": "Tarantula Catalyst", "amount": "1", "chance": "0.5%" },
+          { "id": "BANE_OF_ARTHROPODS;6", "name": "Enchanted Book (Bane of Arthropods VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "FLY_SWATTER", "name": "Fly Swatter", "amount": "1", "chance": "0.25%" },
+          { "id": "TARANTULA_TALISMAN", "name": "Tarantula Talisman", "amount": "1", "chance": "0.25%" },
+          { "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1", "name": "Paragon Shard", "amount": "1", "chance": "0.2%" },
+          { "id": "DARKNESS_WITHIN_RUNE;1", "name": "Darkness Within Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "VIAL_OF_VENOM", "name": "Vial of Venom", "amount": "1", "chance": "0.1%" },
+          { "id": "DIGESTED_MOSQUITO", "name": "Digested Mosquito", "amount": "1", "chance": "0.1%" },
+          { "id": "ATTRIBUTE_SHARD_COCOON_CHANCE;1", "name": "Primordial Shard", "amount": "1", "chance": "1%" },
+          { "id": "SHRIVELED_WASP", "name": "Shriveled Wasp", "amount": "1", "chance": "0.2%" },
+          { "id": "ENSNARED_SNAIL", "name": "Ensnared Snail", "amount": "1", "chance": "0.075%" },
+          { "id": "PRIMORDIAL_EYE", "name": "Primordial Eye", "amount": "1", "chance": "0.02%" },
+          { "id": "TARANTULA_SILK", "name": "Tarantula Silk", "amount": "1", "chance": "5%" },
+          { "id": "DYE_BRICK_RED", "name": "Brick Red Dye", "amount": "1", "chance": "0.001%" }
+        ]
+      }
+    },
+    "Sven Packmaster": {
+      "source": "https://hypixelskyblock.minecraft.wiki/w/Sven_Packmaster",
+      "tiers": {
+        "1": [
+          { "id": "WOLF_TOOTH", "name": "Wolf Tooth", "amount": "1-2", "chance": "100%" },
+          { "id": "DYE_CELESTE", "name": "Celeste Dye", "amount": "1", "chance": "0.00004%" }
+        ],
+        "2": [
+          { "id": "WOLF_TOOTH", "name": "Wolf Tooth", "amount": "4-8", "chance": "100%" },
+          { "id": "HAMSTER_WHEEL", "name": "Hamster Wheel", "amount": "1", "chance": "5%" },
+          { "id": "SPIRIT_RUNE;1", "name": "Spirit Rune", "amount": "1", "chance": "2.5%" },
+          { "id": "DYE_CELESTE", "name": "Celeste Dye", "amount": "1", "chance": "0.0001%" }
+        ],
+        "3": [
+          { "id": "WOLF_TOOTH", "name": "Wolf Tooth", "amount": "8-16", "chance": "100%" },
+          { "id": "HAMSTER_WHEEL", "name": "Hamster Wheel", "amount": "2", "chance": "5%" },
+          { "id": "SPIRIT_RUNE;1", "name": "Spirit Rune", "amount": "1", "chance": "2.5%" },
+          { "id": "FURBALL", "name": "Furball", "amount": "1", "chance": "1%" },
+          { "id": "CRITICAL;6", "name": "Enchanted Book (Critical VI)", "amount": "1", "chance": "0.5%" },
+          { "id": "RED_CLAW_EGG", "name": "Red Claw Egg", "amount": "1", "chance": "0.2%" },
+          { "id": "DYE_CELESTE", "name": "Celeste Dye", "amount": "1", "chance": "0.0002%" }
+        ],
+        "4": [
+          { "id": "WOLF_TOOTH", "name": "Wolf Tooth", "amount": "16-32", "chance": "100%" },
+          { "id": "HAMSTER_WHEEL", "name": "Hamster Wheel", "amount": "3", "chance": "5%" },
+          { "id": "SPIRIT_RUNE;1", "name": "Spirit Rune", "amount": "1", "chance": "2.5%" },
+          { "id": "FURBALL", "name": "Furball", "amount": "1", "chance": "1%" },
+          { "id": "CRITICAL;6", "name": "Enchanted Book (Critical VI)", "amount": "1", "chance": "0.5%" },
+          { "id": "RED_CLAW_EGG", "name": "Red Claw Egg", "amount": "1", "chance": "0.2%" },
+          { "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1", "name": "Paragon Shard", "amount": "1", "chance": "0.1%" },
+          { "id": "COUTURE_RUNE;1", "name": "Couture Rune", "amount": "1", "chance": "0.15%" },
+          { "id": "GRIZZLY_BAIT", "name": "Grizzly Salmon", "amount": "1", "chance": "0.1%" },
+          { "id": "OVERFLUX_CAPACITOR", "name": "Overflux Capacitor", "amount": "1", "chance": "0.075%" },
+          { "id": "DYE_CELESTE", "name": "Celeste Dye", "amount": "1", "chance": "0.0004%" }
+        ]
+}
+    },
+    "Voidgloom Seraph": {
+      "source": "https://hypixelskyblock.minecraft.wiki/w/Voidgloom_Seraph",
+      "tiers": {
+        "1": [
+          { "id": "NULL_SPHERE", "name": "Null Sphere", "amount": "2-4", "chance": "100%" },
+          { "id": "DYE_BYZANTIUM", "name": "Byzantium Dye", "amount": "1", "chance": "0.00004%" }
+        ],
+        "2": [
+          { "id": "NULL_SPHERE", "name": "Null Sphere", "amount": "8-16", "chance": "100%" },
+          { "id": "TWILIGHT_ARROW_POISON", "name": "Twilight Arrow Poison", "amount": "16", "chance": "5%" },
+          { "id": "SUMMONING_EYE", "name": "Summoning Eye", "amount": "1", "chance": "1%" },
+          { "id": "ENDERSNAKE_RUNE;1", "name": "Endersnake Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "DYE_BYZANTIUM", "name": "Byzantium Dye", "amount": "1", "chance": "0.0001%" }
+        ],
+        "3": [
+          { "id": "NULL_SPHERE", "name": "Null Sphere", "amount": "16-32", "chance": "100%" },
+          { "id": "TWILIGHT_ARROW_POISON", "name": "Twilight Arrow Poison", "amount": "32", "chance": "5%" },
+          { "id": "MANA_STEAL;1", "name": "Enchanted Book (Mana Steal I)", "amount": "1", "chance": "2.5%" },
+          { "id": "SUMMONING_EYE", "name": "Summoning Eye", "amount": "1", "chance": "1%" },
+          { "id": "ENDERSNAKE_RUNE;1", "name": "Endersnake Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "TRANSMISSION_TUNER", "name": "Transmission Tuner", "amount": "1", "chance": "2.5%" },
+          { "id": "NULL_ATOM", "name": "Null Atom", "amount": "1", "chance": "5%" },
+          { "id": "HAZMAT_ENDERMAN", "name": "Hazmat Enderman", "amount": "1", "chance": "1%" },
+          { "id": "DYE_BYZANTIUM", "name": "Byzantium Dye", "amount": "1", "chance": "0.0002%" }
+        ],
+        "4": [
+          { "id": "NULL_SPHERE", "name": "Null Sphere", "amount": "32-64", "chance": "100%" },
+          { "id": "TWILIGHT_ARROW_POISON", "name": "Twilight Arrow Poison", "amount": "64", "chance": "5%" },
+          { "id": "MANA_STEAL;1", "name": "Enchanted Book (Mana Steal I)", "amount": "1", "chance": "2.5%" },
+          { "id": "SUMMONING_EYE", "name": "Summoning Eye", "amount": "1", "chance": "1%" },
+          { "id": "ENDERSNAKE_RUNE;1", "name": "Endersnake Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "TRANSMISSION_TUNER", "name": "Transmission Tuner", "amount": "1", "chance": "2.5%" },
+          { "id": "NULL_ATOM", "name": "Null Atom", "amount": "1", "chance": "5%" },
+          { "id": "HAZMAT_ENDERMAN", "name": "Hazmat Enderman", "amount": "1", "chance": "1%" },
+          { "id": "POCKET_ESPRESSO_MACHINE", "name": "Pocket Espresso Machine", "amount": "1", "chance": "0.5%" },
+          { "id": "SMARTY_PANTS;1", "name": "Enchanted Book (Smarty Pants I)", "amount": "1", "chance": "2%" },
+          { "id": "DRAGON_RUNE;1", "name": "End Rune", "amount": "1", "chance": "0.5%" },
+          { "id": "HANDY_BLOOD_CHALICE", "name": "Handy Blood Chalice", "amount": "1", "chance": "0.25%" },
+          { "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1", "name": "Paragon Shard", "amount": "1", "chance": "0.1%" },
+          { "id": "SINFUL_DICE", "name": "Sinful Dice", "amount": "1", "chance": "0.25%" },
+          { "id": "EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER", "name": "Exceedingly Rare Ender Artifact Upgrade", "amount": "1", "chance": "0.05%" },
+          { "id": "ETHERWARP_MERGER", "name": "Etherwarp Merger", "amount": "1", "chance": "0.5%" },
+          { "id": "PET_SKIN_ENDERMAN_SLAYER", "name": "Void Conqueror Enderman Skin", "amount": "1", "chance": "0.25%" },
+          { "id": "ENCHANT_RUNE;1", "name": "Enchant Rune", "amount": "1", "chance": "0.075%" },
+          { "id": "ENDSTONE_IDOL", "name": "End Stone Idol", "amount": "1", "chance": "0.075%" },
+          { "id": "JUDGEMENT_CORE", "name": "Judgement Core", "amount": "1", "chance": "0.075%" },
+          { "id": "DYE_BYZANTIUM", "name": "Byzantium Dye", "amount": "1", "chance": "0.0004%" }
+        ]
+      }
+    },
+    "Inferno Demonlord": {
+      "source": "https://hypixelskyblock.minecraft.wiki/w/Inferno_Demonlord",
+      "tiers": {
+        "1": [
+          { "id": "DERELICT_ASHE", "name": "Derelict Ashe", "amount": "8-16", "chance": "100%" },
+          { "id": "DYE_FLAME", "name": "Flame Dye", "amount": "1", "chance": "0.00004%" }
+        ],
+        "2": [
+          { "id": "DERELICT_ASHE", "name": "Derelict Ashe", "amount": "16-32", "chance": "100%" },
+          { "id": "ENCHANTED_BLAZE_POWDER", "name": "Enchanted Blaze Powder", "amount": "2", "chance": "5%" },
+          { "id": "ARROW_BUNDLE_MAGMA", "name": "Bundle of Magma Arrows", "amount": "1", "chance": "5%" },
+          { "id": "WISP_POTION", "name": "Wisp's Ice-Flavored Water I Splash Potion", "amount": "1", "chance": "2.5%" },
+          { "id": "LAVATEARS_RUNE;1", "name": "Lavatears Rune", "amount": "1", "chance": "2.5%" },
+          { "id": "MANA_DISINTEGRATOR", "name": "Mana Disintegrator", "amount": "1", "chance": "2.5%" },
+          { "id": "SCORCHED_BOOKS", "name": "Scorched Books", "amount": "1", "chance": "1%" },
+          { "id": "CRUDE_GABAGOOL_DISTILLATE", "name": "Gabagool Distillate", "amount": "4", "chance": "5%" },
+          { "id": "KELVIN_INVERTER", "name": "Kelvin Inverter", "amount": "1", "chance": "2.5%" },
+          { "id": "ATTRIBUTE_SHARD_ATTACK_SPEED;1", "name": "Inferno Demonlord Shard", "amount": "1", "chance": "2%" },
+          { "id": "DYE_FLAME", "name": "Flame Dye", "amount": "1", "chance": "0.0001%" }
+        ],
+        "3": [
+          { "id": "DERELICT_ASHE", "name": "Derelict Ashe", "amount": "32-64", "chance": "100%" },
+          { "id": "ENCHANTED_BLAZE_POWDER", "name": "Enchanted Blaze Powder", "amount": "8", "chance": "5%" },
+          { "id": "ARROW_BUNDLE_MAGMA", "name": "Bundle of Magma Arrows", "amount": "1", "chance": "5%" },
+          { "id": "WISP_POTION", "name": "Wisp's Ice-Flavored Water I Splash Potion", "amount": "1", "chance": "2.5%" },
+          { "id": "LAVATEARS_RUNE;1", "name": "Lavatears Rune", "amount": "1", "chance": "2.5%" },
+          { "id": "MANA_DISINTEGRATOR", "name": "Mana Disintegrator", "amount": "1", "chance": "2.5%" },
+          { "id": "SCORCHED_BOOKS", "name": "Scorched Books", "amount": "1", "chance": "1%" },
+          { "id": "CRUDE_GABAGOOL_DISTILLATE", "name": "Gabagool Distillate", "amount": "16", "chance": "5%" },
+          { "id": "KELVIN_INVERTER", "name": "Kelvin Inverter", "amount": "1", "chance": "2.5%" },
+          { "id": "ATTRIBUTE_SHARD_ATTACK_SPEED;1", "name": "Inferno Demonlord Shard", "amount": "1", "chance": "2%" },
+          { "id": "SCORCHED_POWER_CRYSTAL", "name": "Scorched Power Crystal", "amount": "1", "chance": "2.5%" },
+          { "id": "ARCHFIEND_DICE", "name": "Archfiend Dice", "amount": "1", "chance": "1%" },
+          { "id": "SMOLDERING;6", "name": "Enchanted Book (Smoldering VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "DYE_FLAME", "name": "Flame Dye", "amount": "1", "chance": "0.0002%" }
+        ],
+        "4": [
+          { "id": "DERELICT_ASHE", "name": "Derelict Ashe", "amount": "64-96", "chance": "100%" },
+          { "id": "ENCHANTED_BLAZE_POWDER", "name": "Enchanted Blaze Powder", "amount": "16", "chance": "5%" },
+          { "id": "ARROW_BUNDLE_MAGMA", "name": "Bundle of Magma Arrows", "amount": "1", "chance": "5%" },
+          { "id": "WISP_POTION", "name": "Wisp's Ice-Flavored Water I Splash Potion", "amount": "1", "chance": "2.5%" },
+          { "id": "LAVATEARS_RUNE;1", "name": "Lavatears Rune", "amount": "1", "chance": "2.5%" },
+          { "id": "MANA_DISINTEGRATOR", "name": "Mana Disintegrator", "amount": "1", "chance": "2.5%" },
+          { "id": "SCORCHED_BOOKS", "name": "Scorched Books", "amount": "1", "chance": "1%" },
+          { "id": "CRUDE_GABAGOOL_DISTILLATE", "name": "Gabagool Distillate", "amount": "32", "chance": "5%" },
+          { "id": "KELVIN_INVERTER", "name": "Kelvin Inverter", "amount": "1", "chance": "2.5%" },
+          { "id": "ATTRIBUTE_SHARD_ATTACK_SPEED;1", "name": "Inferno Demonlord Shard", "amount": "1", "chance": "2%" },
+          { "id": "SCORCHED_POWER_CRYSTAL", "name": "Scorched Power Crystal", "amount": "1", "chance": "2.5%" },
+          { "id": "ARCHFIEND_DICE", "name": "Archfiend Dice", "amount": "1", "chance": "1%" },
+          { "id": "SMOLDERING;6", "name": "Enchanted Book (Smoldering VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "FINE_OPAL_GEM", "name": "Fine Opal Gemstone", "amount": "1-2", "chance": "2.5%" },
+          { "id": "ULTIMATE_REITERATE;1", "name": "Enchanted Book (Duplex I)", "amount": "1", "chance": "2%" },
+          { "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1", "name": "Paragon Shard", "amount": "1", "chance": "0.1%" },
+          { "id": "FIERY_BURST_RUNE;1", "name": "Fiery Burst Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "HIGH_CLASS_ARCHFIEND_DICE", "name": "High Class Archfiend Dice", "amount": "1", "chance": "0.25%" },
+          { "id": "SUBZERO_INVERTER", "name": "Subzero Inverter", "amount": "1", "chance": "0.1%" },
+          { "id": "WILSON_ENGINEERING_PLANS", "name": "Wilson's Engineering Plans", "amount": "1", "chance": "0.1%" },
+          { "id": "DYE_FLAME", "name": "Flame Dye", "amount": "1", "chance": "0.0004%" }
+        ]
+      }
+    },
+    "Bloodfiend": {
+      "source": "https://hypixelskyblock.minecraft.wiki/w/Riftstalker_Bloodfiend",
+      "tiers": {
+        "1": [
+          { "id": "COVEN_SEAL", "name": "Coven Seal", "amount": "4-8", "chance": "100%" },
+          { "id": "DYE_SANGRIA", "name": "Sangria Dye", "amount": "1", "chance": "0.004%" }
+        ],
+        "2": [
+          { "id": "COVEN_SEAL", "name": "Coven Seal", "amount": "8-16", "chance": "100%" },
+          { "id": "ENCHANTED_BOOK_BUNDLE_QUANTUM", "name": "Enchanted Book Bundle (Quantum)", "amount": "1", "chance": "10%" },
+          { "id": "SOULTWIST_RUNE;1", "name": "Soultwist Rune", "amount": "1", "chance": "10%" },
+          { "id": "BUBBA_BLISTER", "name": "Bubba Blister", "amount": "1", "chance": "7.5%" },
+          { "id": "CHOCOLATE_CHIP", "name": "Fang-tastic Chocolate Chip", "amount": "1", "chance": "7.5%" },
+          { "id": "DYE_SANGRIA", "name": "Sangria Dye", "amount": "1", "chance": "0.005%" }
+        ],
+        "3": [
+          { "id": "COVEN_SEAL", "name": "Coven Seal", "amount": "16-32", "chance": "100%" },
+          { "id": "ENCHANTED_BOOK_BUNDLE_QUANTUM", "name": "Enchanted Book Bundle (Quantum)", "amount": "1", "chance": "10%" },
+          { "id": "SOULTWIST_RUNE;1", "name": "Soultwist Rune", "amount": "1", "chance": "10%" },
+          { "id": "BUBBA_BLISTER", "name": "Bubba Blister", "amount": "1", "chance": "7.5%" },
+          { "id": "CHOCOLATE_CHIP", "name": "Fang-tastic Chocolate Chip", "amount": "1", "chance": "7.5%" },
+          { "id": "GUARDIAN_LUCKY_BLOCK", "name": "Guardian Lucky Block", "amount": "1", "chance": "5%" },
+          { "id": "DYE_SANGRIA", "name": "Sangria Dye", "amount": "1", "chance": "0.0067%" }
+        ],
+        "4": [
+          { "id": "COVEN_SEAL", "name": "Coven Seal", "amount": "32-64", "chance": "100%" },
+          { "id": "ENCHANTED_BOOK_BUNDLE_QUANTUM", "name": "Enchanted Book Bundle (Quantum)", "amount": "1", "chance": "10%" },
+          { "id": "SOULTWIST_RUNE;1", "name": "Soultwist Rune", "amount": "1", "chance": "10%" },
+          { "id": "BUBBA_BLISTER", "name": "Bubba Blister", "amount": "1", "chance": "7.5%" },
+          { "id": "CHOCOLATE_CHIP", "name": "Fang-tastic Chocolate Chip", "amount": "1", "chance": "7.5%" },
+          { "id": "GUARDIAN_LUCKY_BLOCK", "name": "Guardian Lucky Block", "amount": "1", "chance": "5%" },
+          { "id": "MCGRUBBER_BURGER", "name": "McGrubber's Burger", "amount": "1", "chance": "2.5%" },
+          { "id": "UNFANGED_VAMPIRE_PART", "name": "Unfanged Vampire Part", "amount": "1", "chance": "1%" },
+          { "id": "DYE_SANGRIA", "name": "Sangria Dye", "amount": "1", "chance": "0.01%" }
+        ],
+        "5": [
+          { "id": "COVEN_SEAL", "name": "Coven Seal", "amount": "64-128", "chance": "100%" },
+          { "id": "ENCHANTED_BOOK_BUNDLE_QUANTUM", "name": "Enchanted Book Bundle (Quantum)", "amount": "1", "chance": "10%" },
+          { "id": "SOULTWIST_RUNE;1", "name": "Soultwist Rune", "amount": "1", "chance": "10%" },
+          { "id": "BUBBA_BLISTER", "name": "Bubba Blister", "amount": "1", "chance": "7.5%" },
+          { "id": "CHOCOLATE_CHIP", "name": "Fang-tastic Chocolate Chip", "amount": "1", "chance": "7.5%" },
+          { "id": "GUARDIAN_LUCKY_BLOCK", "name": "Guardian Lucky Block", "amount": "1", "chance": "5%" },
+          { "id": "MCGRUBBER_BURGER", "name": "McGrubber's Burger", "amount": "1", "chance": "2.5%" },
+          { "id": "UNFANGED_VAMPIRE_PART", "name": "Unfanged Vampire Part", "amount": "1", "chance": "1%" },
+          { "id": "ENCHANTED_BOOK_BUNDLE_THE_ONE", "name": "Enchanted Book Bundle (The One)", "amount": "1", "chance": "1.75%" },
+          { "id": "DYE_SANGRIA", "name": "Sangria Dye", "amount": "1", "chance": "0.02%" }
+        ]
+      }
+    }
+  }
+}
