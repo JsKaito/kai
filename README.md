@@ -68,7 +68,7 @@ save, share and load whole sets of settings. The mod is in English and Spanish.
 
 ### Inventory and quality of life
 - Inventory buttons, item protection, slot locking and binding, rarity backgrounds and chest value.
-- Scrollable tooltips, missing enchantments on Shift, enchant colors and dropped item glow.
+- Scrollable tooltips, missing enchantments on Shift, museum donation status, enchant colors and dropped item glow.
 - Aliases, key shortcuts and automatic chat replies.
 - Tab completion and search history for `/gfs`, `/ahs`, `/bz` and `/call`, and math in signs.
 - Party commands (`!warp`, `!pt`, `!coords`, `!profit` and more).

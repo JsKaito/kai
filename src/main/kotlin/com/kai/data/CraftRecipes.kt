@@ -20,7 +20,8 @@ import kotlin.io.path.getLastModifiedTime
  * The crafting table and Forge recipes of SkyBlock items, from the NEU item repository (the "recipe" of each item, and
  * the "crafting" and "forge" ones of its "recipes"). Every different recipe of an item is kept, in [all]; [recipes] has
  * the first one (crafting table before Forge). The repository is big, so only the recipes are kept, in
- * config/kai/craft_recipes.json, downloaded again after a week.
+ * config/kai/craft_recipes.json, with the NEU commit they come from. Every few hours the latest commit of the repository
+ * is checked, and the recipes are downloaded again when NEU has changed, so new items get their recipes on their own.
  *
  * Two more sources fill what NEU lacks:
  * - recipes read from Hypixel's own recipe menus (/viewrecipe), with all their pages, saved in
@@ -60,7 +61,8 @@ object CraftRecipes {
      */
     class Icon(val material: String, val damage: Int, val texture: String?, val name: String? = null)
 
-    private class Data(val recipes: Map<String, List<Recipe>>, val icons: Map<String, Icon>)
+    /** [sha] is the NEU repository commit the data comes from; null for files saved before it was kept. */
+    private class Data(val recipes: Map<String, List<Recipe>>, val icons: Map<String, Icon>, val sha: String? = null)
 
     /**
      * The format of the saved file; an older one is downloaded again (version 2 added the Forge recipes, version 3
@@ -69,6 +71,12 @@ object CraftRecipes {
     private const val FORMAT = 4
 
     private const val ZIP_URL = "https://codeload.github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/zip/refs/heads/master"
+    private const val SHA_URL = "https://api.github.com/repos/NotEnoughUpdates/NotEnoughUpdates-REPO/commits/master"
+
+    /** How often NEU is checked for changes. */
+    private const val CHECK_MILLIS = 3L * 60 * 60 * 1000
+
+    /** Without the latest commit (GitHub down or rate limited), a saved file older than this is downloaded again. */
     private const val MAX_AGE_MILLIS = 7L * 24 * 60 * 60 * 1000
     private val SLOTS = listOf("A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3")
 
@@ -108,13 +116,44 @@ object CraftRecipes {
                 loadLearned()
                 val saved = if (file.exists()) runCatching { parse(JsonParser.parseString(Files.readString(file)).asJsonObject) }.getOrNull() else null
                 if (saved != null) set(saved)
-                val fresh = saved != null && System.currentTimeMillis() - file.getLastModifiedTime().toMillis() < MAX_AGE_MILLIS
-                if (!fresh) download()?.let { set(it) }
+                var current = saved
+                while (true) {
+                    try {
+                        current = refresh(current) ?: current
+                    } catch (e: Exception) {
+                        Kai.logger.warn("Could not update the craft recipes", e)
+                    }
+                    Thread.sleep(CHECK_MILLIS)
+                }
             } catch (e: Exception) {
                 Kai.logger.warn("Could not load the craft recipes", e)
             }
         }, "Kai-CraftRecipes").apply { isDaemon = true }.start()
     }
+
+    /** Downloads the recipes again when NEU has a newer commit than [current]; the new data, or null when nothing changed. */
+    private fun refresh(current: Data?): Data? {
+        val latest = latestSha()
+        val stale = when {
+            current == null -> true
+            latest != null -> latest != current.sha
+            else -> System.currentTimeMillis() - file.getLastModifiedTime().toMillis() > MAX_AGE_MILLIS
+        }
+        if (!stale) return null
+        val data = download(latest) ?: return null
+        set(data)
+        if (current != null) Kai.logger.info("Updated the craft recipes to NEU commit ${latest ?: "?"}")
+        return data
+    }
+
+    /** The latest commit of the NEU repository, or null when GitHub does not answer. */
+    private fun latestSha(): String? = runCatching {
+        val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build()
+        val request = HttpRequest.newBuilder(URI.create(SHA_URL)).timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/vnd.github.sha").header("User-Agent", "Kai").GET().build()
+        val response = client.send(request, HttpResponse.BodyHandlers.ofString())
+        response.body().trim().takeIf { response.statusCode() == 200 && it.matches(Regex("[0-9a-f]{40}")) }
+    }.getOrNull()
 
     private fun set(data: Data) {
         base = data.recipes
@@ -200,7 +239,7 @@ object CraftRecipes {
         if (list.none { it.sameAs(recipe) }) list += recipe
     }
 
-    private fun download(): Data? {
+    private fun download(sha: String?): Data? {
         val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(15)).build()
         val request = HttpRequest.newBuilder(URI.create(ZIP_URL)).timeout(Duration.ofMinutes(3)).GET().build()
         val response = client.send(request, HttpResponse.BodyHandlers.ofInputStream())
@@ -228,7 +267,7 @@ object CraftRecipes {
             used += id
             list.forEach { used += it.inputs.keys }
         }
-        val data = Data(result, looks.filterKeys { it in used })
+        val data = Data(result, looks.filterKeys { it in used }, sha)
         save(data)
         return data
     }
@@ -297,6 +336,7 @@ object CraftRecipes {
     private fun save(data: Data) {
         val json = JsonObject()
         json.addProperty("_format", FORMAT)
+        data.sha?.let { json.addProperty("_sha", it) }
         json.add("_icons", JsonObject().also { all ->
             for ((id, icon) in data.icons) {
                 all.add(id, JsonObject().apply {
@@ -343,6 +383,6 @@ object CraftRecipes {
             }
             if (list.isNotEmpty()) result[id] = list
         }
-        return result.takeIf { it.isNotEmpty() }?.let { Data(it, looks) }
+        return result.takeIf { it.isNotEmpty() }?.let { Data(it, looks, json.get("_sha")?.asString) }
     }
 }

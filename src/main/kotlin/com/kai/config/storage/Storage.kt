@@ -89,6 +89,14 @@ class ProfileSpecificStorage {
     @Expose
     val powderBonuses: com.kai.features.mining.ActualPowder.Data = com.kai.features.mining.ActualPowder.Data()
 
+    /** Museum ids (items and armor sets) donated to the museum, learned from the museum menus. */
+    @Expose
+    val museumDonated: MutableSet<String> = mutableSetOf()
+
+    /** Whether the museum menus were opened on this profile, so what is not donated is known. */
+    @Expose
+    var museumVisited: Boolean = false
+
     /** Your BIN auctions, for the undercut warnings. */
     @Expose
     val ownAuctions: MutableList<com.kai.features.trading.AuctionUndercut.Auction> = mutableListOf()

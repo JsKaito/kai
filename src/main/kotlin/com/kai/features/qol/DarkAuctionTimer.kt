@@ -40,10 +40,10 @@ object DarkAuctionTimer {
         val intoHour = System.currentTimeMillis() % HOUR
         val sinceStart = (intoHour - START + HOUR) % HOUR
         val text = if (sinceStart < RUNNING) {
-            "§5Dark Auction: §aNow!"
+            "§aNow!"
         } else {
             val left = HOUR - sinceStart
-            "§5Dark Auction: §e${TimeUtils.formatSeconds(left / 1000 + 1)}"
+            "§e${TimeUtils.formatSeconds(left / 1000 + 1)}"
         }
         config.position.renderLines(context, listOf(OverlayLine(text, itemIcon = icon)), "Dark Auction")
     }

@@ -27,4 +27,9 @@ class TooltipsConfig {
     @ConfigOption(name = "Missing Enchantments Key", desc = "The key to hold to see the missing enchantments.")
     @ConfigEditorKeybind(defaultKey = InputConstants.KEY_LSHIFT)
     var missingEnchantsKey: Int = InputConstants.KEY_LSHIFT
+
+    @Expose
+    @ConfigOption(name = "Museum Donations", desc = "Say in the tooltip of items that can go to the museum whether you have donated them. Learned when you open your museum.")
+    @ConfigEditorBoolean
+    var museumDonations: Boolean = true
 }

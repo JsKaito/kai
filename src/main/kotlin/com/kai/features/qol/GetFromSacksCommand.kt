@@ -1,6 +1,16 @@
 package com.kai.features.qol
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonParser
+import com.kai.Kai
+import com.kai.api.event.HandleEvent
+import com.kai.config.ConfigManager
 import com.kai.data.ItemPriceApi
+import com.kai.events.chat.ChatMessageEvent
+import com.kai.utils.StringUtils.removeColor
+import java.nio.file.Files
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.HoverEvent
 import com.kai.module.KaiModule
 import com.kai.utils.ApiUtils
 import net.minecraft.client.Minecraft
@@ -16,7 +26,8 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
  * ("ENCHANTED_COAL"...). The item names use underscores so they are one word; when the command is sent they turn back
  * into spaces, like SkyHanni does, and Hypixel gets the normal "/gfs <item> <amount>". Also for /getfromsacks.
  *
- * The items that fit in sacks come from the sacks list of the NEU repository; their names from the official
+ * The items that fit in sacks come from the sacks list of the NEU repository (downloaded again every few hours), plus the
+ * new items seen in the "[Sacks]" chat messages that NEU does not have yet; their names from the official
  * Hypixel item list that [ItemPriceApi] already downloads.
  */
 @KaiModule
@@ -29,7 +40,7 @@ object GetFromSacksCommand {
     private var sackIds: List<String> = emptyList()
 
     init {
-        Thread({ download() }, "Kai-sacks").apply { isDaemon = true }.start()
+        Thread({ downloadLoop() }, "Kai-sacks").apply { isDaemon = true }.start()
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             for (name in COMMANDS) {
                 dispatcher.register(
@@ -55,11 +66,81 @@ object GetFromSacksCommand {
         }
     }
 
+    /** The sack items in NEU's list. */
+    @Volatile
+    private var neuIds: List<String> = emptyList()
+
+    /**
+     * Sack items seen in the "[Sacks]" chat messages, for the new items NEU's list does not have yet; saved in
+     * config/kai/learned_sack_items.json.
+     */
+    private val learned: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private val learnedFile = ConfigManager.directory.resolve("learned_sack_items.json")
+
+    /** "+31 Enchanted Copper Ingot (Mining Sack)" or "-5 Coal (Mining Sack, Combat Sack)" in the hover of "[Sacks]". */
+    private val changePattern = Regex(""" *[+-][\d,]+ (.+) \((.+)\)""")
+
+    /** How often NEU's sack list is downloaded again. */
+    private const val REFRESH_MILLIS = 3L * 60 * 60 * 1000
+
+    private fun downloadLoop() {
+        loadLearned()
+        while (true) {
+            runCatching { download() }.onFailure { Kai.logger.warn("Could not download the sack list", it) }
+            Thread.sleep(REFRESH_MILLIS)
+        }
+    }
+
     private fun download() {
         val sacks = ApiUtils.getJson(SACKS_URL)?.asJsonObject?.getAsJsonObject("sacks") ?: return
-        sackIds = sacks.entrySet().flatMap { (_, sack) ->
+        neuIds = sacks.entrySet().flatMap { (_, sack) ->
             sack.asJsonObject.getAsJsonArray("contents")?.map { it.asString }.orEmpty()
         }.distinct()
+        rebuildIds()
+    }
+
+    private fun rebuildIds() {
+        val neu = neuIds
+        if (neu.isEmpty()) return
+        val known = neu.mapTo(HashSet()) { it.replace('-', ':') }
+        sackIds = neu + learned.filter { it !in known }.sorted()
+    }
+
+    private fun loadLearned() {
+        runCatching {
+            if (!Files.exists(learnedFile)) return
+            JsonParser.parseString(Files.readString(learnedFile)).asJsonArray.forEach { learned += it.asString }
+        }.onFailure { Kai.logger.warn("Could not load the learned sack items", it) }
+    }
+
+    private fun saveLearned() {
+        runCatching {
+            Files.createDirectories(learnedFile.parent)
+            Files.writeString(learnedFile, JsonArray().apply { learned.sorted().forEach { add(it) } }.toString())
+        }.onFailure { Kai.logger.warn("Could not save the learned sack items", it) }
+    }
+
+    /** Learns the items of a "[Sacks]" message that NEU's list does not have. */
+    @HandleEvent
+    fun onChat(event: ChatMessageEvent) {
+        if (!event.cleanMessage.startsWith("[Sacks]")) return
+        var changed = false
+        for (hover in hoverTexts(event.chatComponent)) {
+            for (line in hover.removeColor().lines()) {
+                val name = changePattern.matchEntire(line)?.groupValues?.get(1)?.trim() ?: continue
+                val id = ItemPriceApi.idOfName(name) ?: continue
+                if (fitsInSack(name) && neuIds.isNotEmpty()) continue
+                if (learned.add(id)) changed = true
+            }
+        }
+        if (!changed) return
+        rebuildIds()
+        saveLearned()
+    }
+
+    private fun hoverTexts(component: Component): List<String> = buildList {
+        (component.style.hoverEvent as? HoverEvent.ShowText)?.let { add(it.value().string) }
+        component.siblings.forEach { addAll(hoverTexts(it)) }
     }
 
     /** Suggestion ("ENCHANTED_COAL") -> its name with spaces ("ENCHANTED COAL"); the id when the name is not known. */
