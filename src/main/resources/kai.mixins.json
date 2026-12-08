@@ -25,7 +25,8 @@
     "SignEditScreenMixin",
     "CommandDispatcherMixin",
     "SoundEngineMixin",
-    "TooltipPositionerMixin"
+    "TooltipPositionerMixin",
+    "TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

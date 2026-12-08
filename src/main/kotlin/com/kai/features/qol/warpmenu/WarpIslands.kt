@@ -99,7 +99,8 @@ object WarpIslands {
             image = "crimson_isle",
         ),
         // Mining
-        Island("Gold Mine", 40, 6, 0.09f, listOf(w("Spawn", "gold")), image = "gold_mine"),
+        // Golemforge took the place of the Gold Mine: three separate pieces, one warp
+        Island("Golemforge", 39, 7, 0.11f, listOf(w("Spawn", "golemforge")), image = "golemforge", boxHitbox = true),
         Island(
             "Deep Caverns", 47, 0, 0.12f,
             // Two columns, every name a little lower than the one before, so all six can be read; each stays on its
@@ -149,7 +150,7 @@ object WarpIslands {
     val routes: List<Pair<String, String>> = listOf(
         "Hub" to "Island", "Island" to "Garden",
         "Hub" to "Spider's Den", "Spider's Den" to "The End", "Spider's Den" to "Crimson Isle",
-        "Hub" to "Gold Mine", "Gold Mine" to "Deep Caverns",
+        "Hub" to "Golemforge", "Golemforge" to "Deep Caverns",
         "Hub" to "The Barn", "The Barn" to "Mushroom Desert",
         "Hub" to "The Park", "The Park" to "Moonglade Marsh", "Moonglade Marsh" to "Torrhus Canyon",
         "Hub" to "Backwater Bayou", "Hub" to "Lotus Atoll",

@@ -11,6 +11,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class ChatRepliesConfig {
     @Expose
+    @com.kai.config.core.NotInPresets
     @ObjectListOption(name = "Chat Replies", desc = "Reply automatically when someone says certain words.", addText = "Add Reply")
     var replies: MutableList<ChatReply> = mutableListOf()
 

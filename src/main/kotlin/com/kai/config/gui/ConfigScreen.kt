@@ -1,5 +1,6 @@
 package com.kai.config.gui
 
+import com.kai.utils.StringUtils.removeColor
 import com.kai.utils.compat.McCompat
 import com.kai.Kai
 import com.kai.config.ConfigManager
@@ -80,6 +81,25 @@ class ConfigScreen(
 
     /** The category being drawn while searching was named by the search: all of it is shown, nothing filtered. */
     private var wholeCategory = false
+
+    /** While searching: the names of the category and accordions around the option being drawn. */
+    private var searchPath = ""
+
+    /**
+     * Whether [option] is found by the search. Every word of the search must be in its name or description, or in the
+     * category and accordions it is in: "bazaar orders" finds Orders Menu in Bazaar.
+     */
+    private fun found(option: OptionNode, path: String = searchPath): Boolean {
+        if (option.matches(search.trim())) return true
+        val words = search.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val text = "$path ${option.name} ${option.description.removeColor()}".lowercase()
+        if (words.all { it in text }) return true
+        return option is OptionNode.Group && option.children.any { found(it, "$path ${option.name}") }
+    }
+
+    /** Whether the search finds anything in [category]: its name, or any of its settings. */
+    private fun hasResults(category: CategoryNode): Boolean =
+        category.name.contains(search.trim(), true) || category.options.any { found(it, category.name) }
 
     // Sortable list: the row being dragged, where it will be dropped, and the ≡ menu of hidden lines
     private var dragList: OptionNode.SortableList? = null
@@ -236,7 +256,9 @@ class ConfigScreen(
         listH = h - 26
         val rowHeight = 20
         val step = 22
-        val total = categories.size * step - 2
+        // While searching, only the categories with something found are listed
+        val listed = if (search.isEmpty()) categories.withIndex().toList() else categories.withIndex().filter { hasResults(it.value) }
+        val total = max(0, listed.size * step - 2)
         sidebarMaxScroll = max(0, total - listH).toFloat()
         sidebarScrollTarget = sidebarScrollTarget.coerceIn(0f, sidebarMaxScroll)
         val offset = sidebarScroll.update(sidebarScrollTarget).roundToInt()
@@ -244,7 +266,7 @@ class ConfigScreen(
 
         context.enableScissor(listX, listY, listX + listW, listY + listH)
         var rowY = listY - offset
-        categories.forEachIndexed { index, category ->
+        for ((index, category) in listed) {
             val visible = rowY + rowHeight > listY && rowY < listY + listH
             if (visible) {
                 val selected = search.isEmpty() && index == selectedCategory
@@ -277,7 +299,7 @@ class ConfigScreen(
         context.disableScissor()
 
         if (sidebarMaxScroll > 0) {
-            val thumbHeight = max(16, listH * listH / total)
+            val thumbHeight = max(16, listH * listH / max(1, total))
             val thumbY = listY + ((listH - thumbHeight) * offset / sidebarMaxScroll).roundToInt()
             context.roundedRect(x + w - 4, thumbY, 2, thumbHeight, 1, Theme.withAlpha(Theme.accent, 140))
         }
@@ -323,7 +345,8 @@ class ConfigScreen(
             for (category in categories) {
                 // A search that names a category (e.g. "fishi") shows all of it
                 wholeCategory = category.name.contains(search.trim(), true)
-                val matching = if (wholeCategory) category.options else category.options.filter { it.matches(search) }
+                searchPath = category.name
+                val matching = if (wholeCategory) category.options else category.options.filter { found(it) }
                 if (matching.isEmpty()) continue
                 anyResult = true
                 context.drawText("§l${category.name.uppercase()}", contentX + 2, y + 2, Theme.accent)
@@ -332,6 +355,7 @@ class ConfigScreen(
                 y += 6
             }
             wholeCategory = false
+            searchPath = ""
             if (!anyResult) context.drawText("No settings match \"$search\"", contentX + 2, y + 4, Theme.TEXT_MUTED)
         }
         context.disableScissor()
@@ -384,7 +408,11 @@ class ConfigScreen(
 
     private fun drawGroup(context: GuiGraphicsExtractor, group: OptionNode.Group, x: Int, y: Int, w: Int, mouseX: Int, mouseY: Int): Int {
         // While searching, an accordion with a matching setting inside starts open, so the setting is seen right away
-        val expanded = isOpen(group.key, openWhenSearching = search.isNotEmpty() && !wholeCategory && group.children.any { it.matches(search) })
+        val outerPath = searchPath
+        val innerPath = "$outerPath ${group.name}"
+        // Settings inside found by the search; none means the accordion itself was found, and it opens with all of them
+        val foundChildren = if (search.isEmpty() || wholeCategory) group.children else group.children.filter { found(it, innerPath) }
+        val expanded = isOpen(group.key, openWhenSearching = search.isNotEmpty() && !wholeCategory && foundChildren.isNotEmpty())
         val headerHeight = 30
         val hovered = isInside(mouseX.toDouble(), mouseY.toDouble(), x, y, w, headerHeight)
         val anim = hover(group, hovered || expanded)
@@ -404,10 +432,12 @@ class ConfigScreen(
         if (!expanded) return headerHeight
 
         var childY = y + headerHeight + CARD_GAP
-        val children = if (search.isEmpty() || wholeCategory || group.name.contains(search, true)) group.children else group.children.filter { it.matches(search) }
+        val children = foundChildren.ifEmpty { group.children }
+        searchPath = innerPath
         for (child in children) {
             childY += drawOption(context, child, x + 12, childY, w - 12, mouseX, mouseY) + CARD_GAP
         }
+        searchPath = outerPath
         return childY - y - CARD_GAP
     }
 

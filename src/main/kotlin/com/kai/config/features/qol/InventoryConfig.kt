@@ -17,6 +17,11 @@ class InventoryConfig {
     val itemPrices: ItemPricesConfig = ItemPricesConfig()
 
     @Expose
+    @ConfigOption(name = "Tooltips", desc = "Scrollable tooltips and missing enchantments.")
+    @Accordion
+    val tooltips: TooltipsConfig = TooltipsConfig()
+
+    @Expose
     @ConfigOption(name = "Enchantment Colors", desc = "Color enchantments by their level.")
     @Accordion
     val enchantColors: EnchantColorsConfig = EnchantColorsConfig()

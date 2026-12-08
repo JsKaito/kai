@@ -14,7 +14,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class CrystalNucleusTrackerConfig {
     @Expose
-    @ConfigOption(name = "Enabled", desc = "Track the loot of Nucleus runs, minus the Jungle Key and the Precursor Apparatus.")
+    @ConfigOption(name = "Enabled", desc = "Track the loot of Crystal Nucleus runs.")
     @ConfigEditorBoolean
     var enabled: Boolean = true
 

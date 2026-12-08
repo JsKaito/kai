@@ -65,14 +65,20 @@ object BazaarSigns {
         val presets = config.presetList.split(',').mapNotNull { it.parseNumber()?.toLong()?.takeIf { n -> n > 0 } }
         // For a buy order, the amount copied (like the one a cancelled order still had) comes first
         val copied = if (kind == BazaarContext.SignKind.BUY_AMOUNT) clipboardAmount() else null
-        val amounts = (listOfNotNull(copied) + presets).distinct()
+        // What the Craft Helper still needs of this product
+        val helper = if (kind == BazaarContext.SignKind.SELL_AMOUNT) null else com.kai.features.qol.CraftHelper.amountFor(BazaarContext.productId)
+        val amounts = (listOfNotNull(helper, copied) + presets).distinct()
         if (amounts.isEmpty()) return null
         val price = BazaarContext.productId?.let { BazaarMarket.product(it) }?.let {
             if (kind == BazaarContext.SignKind.SELL_AMOUNT) it.bestBuyOrder else it.bestSellOffer
         }
         val rows = amounts.map { amount ->
             BazaarPanel.Row(
-                if (amount == copied) "§b${amount.addSeparators()} §8(copied)" else "§f${amount.addSeparators()}",
+                when (amount) {
+                    helper -> "§d${amount.addSeparators()} §8(craft helper)"
+                    copied -> "§b${amount.addSeparators()} §8(copied)"
+                    else -> "§f${amount.addSeparators()}"
+                },
                 price?.let { "§8~${(it * amount).shortFormat()}" } ?: "",
             ) { _ -> write(amount.toString()) }
         }

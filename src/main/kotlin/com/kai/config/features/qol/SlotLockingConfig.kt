@@ -23,9 +23,11 @@ class SlotLockingConfig {
 
     /** Inventory indexes: 0-8 hotbar, 9-35 inventory, 36-39 armor, 40 off hand. */
     @Expose
+    @com.kai.config.core.NotInPresets
     var lockedSlots: MutableSet<Int> = mutableSetOf()
 
     /** Inventory slot (9-35) -> hotbar slot (0-8) it is linked to. */
     @Expose
+    @com.kai.config.core.NotInPresets
     var links: MutableMap<Int, Int> = mutableMapOf()
 }

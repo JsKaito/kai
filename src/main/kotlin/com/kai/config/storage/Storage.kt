@@ -28,6 +28,10 @@ class PlayerSpecificStorage {
     /** Profile name (lowercase) -> data of that SkyBlock profile. */
     @Expose
     val profiles: MutableMap<String, ProfileSpecificStorage> = mutableMapOf()
+
+    /** The crafts planned with /crafthelper, with what was ticked. */
+    @Expose
+    var craftProjects: MutableList<com.kai.features.qol.CraftHelper.Project> = mutableListOf()
 }
 
 /**

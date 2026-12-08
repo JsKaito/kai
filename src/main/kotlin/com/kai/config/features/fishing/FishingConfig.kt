@@ -16,7 +16,7 @@ class FishingConfig {
     val rareCatches: RareCatchesConfig = RareCatchesConfig()
 
     @Expose
-    @ConfigOption(name = "Fishing Profit Tracker", desc = "Track everything you fish up.")
+    @ConfigOption(name = "Fishing Profit Tracker", desc = "Track the loot of fishing.")
     @Accordion
     val profitTracker: FishingProfitTrackerConfig = FishingProfitTrackerConfig()
 }

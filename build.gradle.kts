@@ -1,4 +1,5 @@
 import java.util.zip.ZipFile
+import java.util.Base64
 
 plugins {
     id("net.fabricmc.fabric-loom") version "1.19.3"
@@ -26,7 +27,7 @@ val hypixelModApiFabricVersion = "maven.modrinth:hypixel-mod-api:1.0.2+build.1+m
 val gsonVersion = "2.15.0"
 val moulconfigVersion = "org.notenoughupdates.moulconfig:modern-$moulconfigMcVersion:4.8.0"
 
-version = "0.1.0+$mcVersion"
+version = "1.0.0+$mcVersion"
 group = "com.kai"
 
 base {
@@ -128,6 +129,12 @@ tasks.processResources {
     }
 }
 
+// The license and the credits go inside the jar too
+tasks.jar {
+    from(rootProject.file("LICENSE")) { rename { "LICENSE_kai" } }
+    from(rootProject.file("CREDITS.md")) { rename { "CREDITS_kai.md" } }
+}
+
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release.set(javaTarget)
@@ -136,7 +143,7 @@ tasks.withType<JavaCompile>().configureEach {
 // Copies the built mod jar into the Minecraft instance the user plays with (kai.modsDir in gradle.properties);
 // every build runs it. Older kai jars there are deleted first, so only the new version is loaded.
 // While that game is open, Windows locks the jar: the new one waits in <instance>/kai-pending and the mod puts
-// it in place when the game closes (see PendingJarInstaller).
+// it in place as soon as the game lets go of the old one (see watchPending).
 // A version can have its own instance: kai.modsDir.<version> (26.3 goes to the "kaiaddons" Modrinth profile)
 val modsDir: Provider<String> = providers.gradleProperty("kai.modsDir.$mcVersion")
     .orElse(providers.gradleProperty("kai.modsDir").filter { mcVersion == "26.1.2" })
@@ -166,8 +173,46 @@ val deployMod = tasks.register("deployMod") {
             pending.mkdirs()
             jar.copyTo(File(pending, jar.name), overwrite = true)
             println("The game is open, so ${jar.name} waits in $pending and is put in mods when the game closes.")
+            watchPending(mods, pending)
         }
     }
+}
+
+/**
+ * Starts a hidden PowerShell that puts the pending jar in mods as soon as the game lets go of the old one. It is
+ * started through WMI, outside the launcher and Gradle, so it outlives both. Only one runs at a time (a named
+ * mutex), it always moves the newest pending jar, and it gives up after 12 hours.
+ */
+fun watchPending(mods: File, pending: File) {
+    fun String.ps() = replace("'", "''")
+    val script = """
+        ${'$'}m = New-Object System.Threading.Mutex(${'$'}false, 'KaiPendingWatcher')
+        if (-not ${'$'}m.WaitOne(0)) { exit }
+        ${'$'}mods = '${mods.absolutePath.ps()}'
+        ${'$'}pending = '${pending.absolutePath.ps()}'
+        ${'$'}until = (Get-Date).AddHours(12)
+        while ((Get-Date) -lt ${'$'}until) {
+            Start-Sleep -Seconds 2
+            if (-not (Test-Path -LiteralPath ${'$'}pending)) { exit }
+            ${'$'}jar = Get-ChildItem -LiteralPath ${'$'}pending -Filter '*.jar' | Select-Object -First 1
+            if (-not ${'$'}jar) { continue }
+            ${'$'}free = ${'$'}true
+            foreach (${'$'}old in Get-ChildItem -LiteralPath ${'$'}mods -Filter '*.jar' | Where-Object { ${'$'}_.Name -like 'kai-*' -or ${'$'}_.Name -like 'kaiaddons-*' }) {
+                try { Remove-Item -LiteralPath ${'$'}old.FullName -Force -ErrorAction Stop } catch { ${'$'}free = ${'$'}false }
+            }
+            if (${'$'}free) {
+                Move-Item -LiteralPath ${'$'}jar.FullName -Destination ${'$'}mods -Force
+                Remove-Item -LiteralPath ${'$'}pending -Recurse -Force
+                exit
+            }
+        }
+    """.trimIndent()
+    val encoded = Base64.getEncoder().encodeToString(script.toByteArray(Charsets.UTF_16LE))
+    val launch = "Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments " +
+        "@{ CommandLine = 'powershell -NoProfile -WindowStyle Hidden -EncodedCommand $encoded' } | Out-Null"
+    runCatching {
+        ProcessBuilder("powershell", "-NoProfile", "-Command", launch).redirectErrorStream(true).start().waitFor()
+    }.onFailure { println("Could not start the pending jar watcher: ${it.message}") }
 }
 
 // Hotswap: while the game is open, the code changed since it started goes into it without restarting it (see

@@ -13,7 +13,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class GhostTrackerConfig {
     @Expose
-    @ConfigOption(name = "Enabled", desc = "Track the drops and coins of ghosts in the Mist.")
+    @ConfigOption(name = "Enabled", desc = "Track the loot of ghosts in the Mist.")
     @ConfigEditorBoolean
     var enabled: Boolean = true
 

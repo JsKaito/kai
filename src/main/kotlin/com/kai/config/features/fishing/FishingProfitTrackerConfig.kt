@@ -13,7 +13,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class FishingProfitTrackerConfig {
     @Expose
-    @ConfigOption(name = "Enabled", desc = "Track everything you fish up.")
+    @ConfigOption(name = "Enabled", desc = "Track the loot of fishing.")
     @ConfigEditorBoolean
     var enabled: Boolean = true
 
@@ -38,7 +38,7 @@ class FishingProfitTrackerConfig {
     @Expose
     @ConfigOption(
         name = "Ignore Big Amounts",
-        desc = "Ignore items that arrive in a bigger amount than this, like a cancelled order.",
+        desc = "Ignore items that arrive at once in a bigger amount than this.",
     )
     @ConfigEditorSlider(minValue = 0f, maxValue = 5000f, minStep = 50f)
     var maxItemsAtOnce: Int = 500

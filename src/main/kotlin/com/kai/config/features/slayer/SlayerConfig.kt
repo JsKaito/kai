@@ -6,7 +6,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class SlayerConfig {
     @Expose
-    @ConfigOption(name = "Profit Tracker", desc = "Track the loot of your slayer bosses.")
+    @ConfigOption(name = "Profit Tracker", desc = "Track the loot of slayer bosses.")
     @Accordion
     val profitTracker: SlayerProfitTrackerConfig = SlayerProfitTrackerConfig()
 }

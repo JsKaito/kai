@@ -3,35 +3,52 @@ package com.kai.features.mining
 import com.google.gson.annotations.Expose
 import com.kai.Kai
 import com.kai.api.event.HandleEvent
+import com.kai.data.InventoryData
 import com.kai.data.ProfileStorageData
 import com.kai.data.TabListData
 import com.kai.events.inventory.InventoryEvent
 import com.kai.events.inventory.InventoryOpenEvent
 import com.kai.events.inventory.InventoryUpdatedEvent
+import com.kai.events.inventory.SlotClickEvent
 import com.kai.events.minecraft.SecondPassedEvent
+import com.kai.events.render.GuiRenderEvent
+import com.kai.events.render.InventoryRenderEvent
 import com.kai.module.KaiModule
+import com.kai.ui.OverlayCell
+import com.kai.ui.OverlayLine
 import com.kai.utils.ChatUtils
 import com.kai.utils.ItemUtils.getCleanLore
 import com.kai.utils.RegexUtils.matchMatcher
 import com.kai.utils.SkyBlockUtils
 import com.kai.utils.StringUtils.removeColor
 import com.kai.utils.repopatterns.RepoPattern
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
+import kotlin.math.abs
 
 /**
- * Says in chat when something in the Forge is done: "Kai » Pendant of Divan finished forging [Warp to forge]".
+ * Says in chat when something in the Forge is done: "Kai » 7x Gemstone Mixture finished forging [Warp to forge]".
  *
  * The time left of every forge slot is read from two places, and saved per profile so it also works after a
  * restart or away from them:
  * - the "Forges:" widget of the tab list (` 1) Pendant of Divan: 3h 12m`, `Ready!` when done, `EMPTY`, `LOCKED`)
  * - the Forge menu, whose items show `Time Remaining: 3h 12m` until they can be claimed.
- * The message comes once per item, when its time is up.
+ * Both show every slot, so each read is the whole Forge: what it no longer has was claimed. The same item in several
+ * slots stays one slot each. The message comes once per item, when its time is up, the same items together.
+ *
+ * The same slots fill the Forge HUD, where the same item finishing within 5 minutes is one line ("7x Gemstone
+ * Mixture", with the time of the last one). Clicks in the Forge menus go as middle clicks, like in the experiments,
+ * so nothing sticks to the cursor.
  */
 @KaiModule
 object ForgeNotifier {
-    private val enabled get() = Kai.config.mining.misc.forgeNotification
+    private val notify get() = Kai.config.mining.forgeHud.finishedMessage
+    private val hud get() = Kai.config.mining.forgeHud
+
+    /** The slots are read for the message or for the HUD. */
+    private val enabled get() = notify || hud.enabled
 
     class Slot {
         @Expose var item: String = ""
@@ -40,6 +57,9 @@ object ForgeNotifier {
         @Expose var endsAt: Long = 0
 
         @Expose var notified: Boolean = false
+
+        /** The end time was read from the Forge menu (to the second): the tab list never moves it. */
+        @Expose var fromMenu: Boolean = false
     }
 
     private val slots get() = ProfileStorageData.profileSpecific?.forgeSlots
@@ -84,29 +104,49 @@ object ForgeNotifier {
     }
 
     /**
-     * Saves an item being forged and when it finishes. The same item seen again (in the tab list and in the menu, or
-     * a minute later) is matched by name and end time, so it is never counted twice; it only gets a better time.
+     * Matches a whole read of the Forge ([seen]: item and time left of every busy slot) with the saved slots. Each saved
+     * slot is matched once, by item and end time (a done one by item only), so 7 of the same item stay 7. Saved slots
+     * that were not seen were claimed.
+     *
+     * The Forge menu shows the real time left, the tab list can be well off: a read of the tab list ([fromMenu] false)
+     * matches by item whatever the time, and never moves an end time that came from the menu.
      */
-    private fun update(key: String, item: String, left: Long) {
+    private fun sync(seen: List<Pair<String, Long>>, fromMenu: Boolean) {
         val slots = slots ?: return
-        val endsAt = System.currentTimeMillis() + left
-        val same = slots[key]?.takeIf { it.item == item }
-            ?: slots.values.firstOrNull { it.item == item && kotlin.math.abs(it.endsAt - endsAt) < MATCH_MILLIS }
-        if (same == null) {
-            slots[key] = Slot().also {
-                it.item = item
-                it.endsAt = endsAt
+        val now = System.currentTimeMillis()
+        val left = slots.entries.toMutableList()
+        val matched = mutableListOf<Slot>()
+        // Done ones first, so they take the saved slots that are done too
+        for ((item, millis) in seen.sortedBy { it.second }) {
+            val endsAt = now + millis
+            val entry = left.filter { it.value.item == item }.minByOrNull { (_, slot) ->
+                if (millis == 0L && slot.endsAt <= now + MATCH_MILLIS) 0L else abs(slot.endsAt - endsAt)
+            }?.takeIf { (_, slot) ->
+                !fromMenu || (millis == 0L && slot.endsAt <= now + MATCH_MILLIS) || abs(slot.endsAt - endsAt) < MATCH_MILLIS
             }
-            return
+            if (entry == null) {
+                matched += Slot().also {
+                    it.item = item
+                    it.endsAt = endsAt
+                    it.fromMenu = fromMenu
+                }
+                continue
+            }
+            left -= entry
+            val slot = entry.value
+            when {
+                fromMenu -> {
+                    // The menu is exact: its time wins (a done one keeps the time it finished)
+                    if (millis > 0) slot.endsAt = endsAt
+                    slot.fromMenu = true
+                }
+                // The tab list is rounded: only move the end when it is clearly off, and never one read in the menu
+                !slot.fromMenu && millis > 0 && abs(slot.endsAt - endsAt) > 90_000 -> slot.endsAt = endsAt
+            }
+            matched += slot
         }
-        // Done and claimed, and the same item started again in that slot: a new one
-        if (same.notified && endsAt - same.endsAt > MATCH_MILLIS) {
-            same.endsAt = endsAt
-            same.notified = false
-            return
-        }
-        // Tab and menu times are rounded: only move the end when it is clearly off
-        if (kotlin.math.abs(same.endsAt - endsAt) > 90_000) same.endsAt = endsAt
+        slots.clear()
+        matched.forEachIndexed { index, slot -> slots["slot$index"] = slot }
     }
 
     @HandleEvent
@@ -115,11 +155,9 @@ object ForgeNotifier {
         readTabList()
         val slots = slots ?: return
         val now = System.currentTimeMillis()
-        for (slot in slots.values) {
-            if (slot.notified || slot.endsAt > now) continue
-            slot.notified = true
-            sendFinished(slot.item)
-        }
+        val finished = slots.values.filter { !it.notified && it.endsAt <= now }
+        finished.forEach { it.notified = true }
+        if (notify) finished.groupingBy { it.item }.eachCount().forEach { (item, count) -> sendFinished(item, count) }
         // Finished long ago: it was surely claimed
         slots.values.removeIf { it.notified && now - it.endsAt > 86_400_000L }
     }
@@ -127,43 +165,138 @@ object ForgeNotifier {
     private fun readTabList() {
         val lines = TabListData.cleanLines
         val start = lines.indexOfFirst { it.trim() == "Forges:" }.takeIf { it >= 0 } ?: return
+        val seen = mutableListOf<Pair<String, Long>>()
+        var any = false
         for (line in lines.drop(start + 1)) {
-            val empty = tabEmptyPattern.matcher(line)
-            if (empty.matches()) {
-                slots?.remove("tab" + empty.group("slot"))
+            if (tabEmptyPattern.matcher(line).matches()) {
+                any = true
                 continue
             }
             val slot = tabSlotPattern.matcher(line)
             if (!slot.matches()) break
             val left = parseTime(slot.group("time")) ?: break
-            update("tab" + slot.group("slot"), slot.group("item").trim(), left)
+            seen += slot.group("item").trim() to left
+            any = true
         }
+        if (any) sync(seen, fromMenu = false)
     }
 
     @HandleEvent
-    fun onInventoryOpen(event: InventoryOpenEvent) = readMenu(event)
+    fun onInventoryOpen(event: InventoryOpenEvent) {
+        // The pages of the Forge (Refine Ore, Item Casting…) have their own titles: a menu opened right after a Forge
+        // menu, without closing the menus between them, is one too
+        val chained = InventoryData.lastClosed.passedSince().inWholeMilliseconds < CHAIN_MILLIS
+        forgeFlow = isForgeMenu(event.cleanInventoryName) || (forgeFlow && chained)
+        readMenu(event)
+    }
+
+    /** Whether the open menu is one of the Forge (see [onInventoryOpen]). */
+    private var forgeFlow = false
+    private const val CHAIN_MILLIS = 1500L
 
     @HandleEvent
     fun onInventoryUpdated(event: InventoryUpdatedEvent) = readMenu(event)
 
-    /** In the Forge menu, every item being forged shows its time left. */
+    /** In the Forge menu, every item being forged shows its time left, or that it can be claimed. */
     private fun readMenu(event: InventoryEvent) {
         if (!enabled || event.cleanInventoryName != "The Forge") return
-        for ((menuSlot, stack) in event.items) {
-            val left = stack.getCleanLore().firstNotNullOfOrNull { line ->
-                menuTimePattern.matchMatcher(line.trim()) { parseTime(group("time")) }
-            } ?: continue
-            update("menu$menuSlot", stack.hoverName.string.removeColor().trim(), left)
+        // Only once the menu has its items (not while it is still loading)
+        if (event.items.size < 9) return
+        val seen = mutableListOf<Pair<String, Long>>()
+        for ((_, stack) in event.items.entries.sortedBy { it.key }) {
+            val lore = stack.getCleanLore().map { it.trim() }
+            val left = lore.firstNotNullOfOrNull { line -> menuTimePattern.matchMatcher(line) { parseTime(group("time")) } }
+                ?: if (lore.any { it.contains("to claim", ignoreCase = true) }) 0L else continue
+            seen += stack.hoverName.string.removeColor().trim() to left
+        }
+        sync(seen, fromMenu = true)
+    }
+
+    /** Clicks in the Forge menus go as middle clicks, like in the experiments: nothing sticks to the cursor. */
+    @HandleEvent(onlyOnSkyblock = true)
+    fun onSlotClick(event: SlotClickEvent) {
+        val name = InventoryData.openInventoryName?.removeColor()?.trim() ?: return
+        if (!isForgeMenu(name)) {
+            // A Forge page opened from a Forge menu, never the storage menus
+            if (!forgeFlow || com.kai.utils.StorageMenus.isStorage(com.kai.utils.compat.McCompat.currentScreen())) return
+        }
+        if (event.slot?.container is net.minecraft.world.entity.player.Inventory) return
+        val input = event.input
+        if (input == net.minecraft.world.inventory.ContainerInput.PICKUP || input == net.minecraft.world.inventory.ContainerInput.QUICK_MOVE) {
+            event.makePickblock()
+        }
+    }
+
+    private fun isForgeMenu(name: String) =
+        name == "The Forge" || name.startsWith("Select Process") || name.startsWith("Confirm Process") || name == "Forge"
+
+    @HandleEvent
+    fun onRender(event: GuiRenderEvent) = render(event.context)
+
+    @HandleEvent
+    fun onInventoryRender(event: InventoryRenderEvent) {
+        if (hud.inMenus) render(event.context)
+    }
+
+    private fun render(context: GuiGraphicsExtractor) {
+        if (!hud.enabled || !SkyBlockUtils.inSkyBlock) return
+        val slots = slots?.values?.sortedBy { it.endsAt } ?: return
+        if (slots.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val lines = groups(slots).map { (item, count, endsAt) ->
+            val left = endsAt - now
+            val name = if (count > 1) "§7${count}x §f$item" else "§f$item"
+            OverlayLine(name, cells = listOf(OverlayCell(if (left <= 0) "§a§lReady" else "§e${duration(left)}")))
+        }
+        hud.position.renderLines(context, lines, "Forge", title = "§lForge")
+    }
+
+    /**
+     * The same item finishing within [GROUP_MILLIS] of the first of them is one line: item, how many, and when the last
+     * one finishes. [slots] are sorted by end time.
+     */
+    private fun groups(slots: List<Slot>): List<Triple<String, Int, Long>> {
+        val result = mutableListOf<Triple<String, Int, Long>>()
+        val open = HashMap<String, Int>()
+        val firstEnd = HashMap<Int, Long>()
+        for (slot in slots) {
+            val index = open[slot.item]?.takeIf { slot.endsAt - firstEnd.getValue(it) <= GROUP_MILLIS }
+            if (index == null) {
+                open[slot.item] = result.size
+                firstEnd[result.size] = slot.endsAt
+                result += Triple(slot.item, 1, slot.endsAt)
+            } else {
+                val group = result[index]
+                result[index] = Triple(group.first, group.second + 1, maxOf(group.third, slot.endsAt))
+            }
+        }
+        return result
+    }
+
+    /** "3h 12m", "12m 5s", "1d 3h". */
+    private fun duration(millis: Long): String {
+        val seconds = millis / 1000
+        val d = seconds / 86_400
+        val h = seconds % 86_400 / 3600
+        val m = seconds % 3600 / 60
+        val s = seconds % 60
+        return when {
+            d > 0 -> "${d}d ${h}h"
+            h > 0 -> "${h}h ${m}m"
+            m > 0 -> "${m}m ${s}s"
+            else -> "${s}s"
         }
     }
 
     private const val MATCH_MILLIS = 10 * 60_000L
+    private const val GROUP_MILLIS = 5 * 60_000L
 
-    private fun sendFinished(item: String) {
+    private fun sendFinished(item: String, count: Int) {
         val warp = Component.literal("§e[Warp to forge]").withStyle {
             it.withClickEvent(ClickEvent.RunCommand("/warp forge"))
                 .withHoverEvent(HoverEvent.ShowText(Component.literal("§eClick to warp to the Forge")))
         }
-        ChatUtils.chat(Component.literal("§e$item §afinished forging ").append(warp))
+        val amount = if (count > 1) "§7${count}x " else ""
+        ChatUtils.chat(Component.literal("$amount§e$item §afinished forging ").append(warp))
     }
 }

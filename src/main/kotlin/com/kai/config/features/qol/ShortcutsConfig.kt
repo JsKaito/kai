@@ -11,6 +11,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 /** Aliases (a short command that runs another one) and shortcuts (a key that runs a command). */
 class ShortcutsConfig {
     @Expose
+    @com.kai.config.core.NotInPresets
     @ObjectListOption(
         name = "Aliases",
         desc = "Short commands that run another one.",
@@ -19,6 +20,7 @@ class ShortcutsConfig {
     var aliases: MutableList<Alias> = mutableListOf()
 
     @Expose
+    @com.kai.config.core.NotInPresets
     @ObjectListOption(name = "Shortcuts", desc = "Keys that run a command.", addText = "Add Shortcut")
     var shortcuts: MutableList<Shortcut> = mutableListOf()
 

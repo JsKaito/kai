@@ -18,7 +18,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class VanguardCorpseTrackerConfig {
     @Expose
-    @ConfigOption(name = "Enabled", desc = "Track the loot of Vanguard corpses, minus Skeleton Keys.")
+    @ConfigOption(name = "Enabled", desc = "Track the loot of Vanguard Corpses.")
     @ConfigEditorBoolean
     var enabled: Boolean = true
 

@@ -19,7 +19,7 @@ import java.util.zip.GZIPOutputStream
 
 /**
  * Saves, loads, shares and imports presets. A preset is the whole config as JSON (every on/off option, number, text and
- * overlay position), without the presets list itself.
+ * overlay position), without the presets list and without the user's own data (bookmarks, histories, shortcuts...).
  */
 object PresetsManager {
     private const val FEATURES_PACKAGE = "com.kai.config.features."
@@ -28,7 +28,7 @@ object PresetsManager {
     private val custom get() = Kai.config.presets.custom
 
     /** All the current settings, except the presets themselves. */
-    fun snapshot(): JsonObject = ConfigManager.configTree().also { it.remove(ConfigManager.PRESETS_KEY) }
+    fun snapshot(): JsonObject = ConfigManager.presetTree()
 
     fun freshName(): String {
         val names = custom.map { it.name }.toSet()
@@ -60,7 +60,7 @@ object PresetsManager {
         val data = preset.data ?: return ChatUtils.chat("§cThis preset is empty. Save it first.")
         val wrapper = JsonObject().apply {
             addProperty("name", preset.title())
-            add("data", data)
+            add("data", data.deepCopy().also(ConfigManager::cleanPreset))
         }
         val bytes = ByteArrayOutputStream().also { out ->
             GZIPOutputStream(out).use { it.write(wrapper.toString().toByteArray(Charsets.UTF_8)) }
@@ -79,8 +79,8 @@ object PresetsManager {
         }.getOrNull()
         val data = wrapper?.get("data") as? JsonObject
         if (data == null) return ChatUtils.chat("§cThat code is not a valid preset.")
-        // Whatever the code holds about presets is ignored: it can only bring settings
-        data.remove(ConfigManager.PRESETS_KEY)
+        // Whatever the code holds about presets or the sender's own data is ignored: it can only bring settings
+        ConfigManager.cleanPreset(data)
 
         val preset = CustomPreset()
         val sharedName = wrapper.get("name")?.asString?.takeIf { it.isNotBlank() } ?: freshName()
@@ -110,7 +110,7 @@ object PresetsManager {
     )
 
     private fun factorySettings(): JsonObject =
-        ConfigManager.gson.toJsonTree(KaiConfig()).asJsonObject.also { it.remove(ConfigManager.PRESETS_KEY) }
+        ConfigManager.presetTree(ConfigManager.defaultConfig())
 
     /** The current settings with the given on/off options set to [value]. */
     private fun withOptions(paths: List<String>, value: Boolean): JsonObject {

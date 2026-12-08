@@ -28,7 +28,7 @@ class DianaConfig {
     val partyAnnouncements: PartyAnnouncementsConfig = PartyAnnouncementsConfig()
 
     @Expose
-    @ConfigOption(name = "Diana Profit Tracker", desc = "Track the loot of your Griffin burrows.")
+    @ConfigOption(name = "Diana Profit Tracker", desc = "Track the loot of Griffin burrows.")
     @Accordion
     val profitTracker: DianaProfitTrackerConfig = DianaProfitTrackerConfig()
 

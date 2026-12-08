@@ -26,24 +26,36 @@ import kotlin.math.roundToInt
  * like in SkyHanni and shown in [ConfigScreen].
  */
 sealed class OptionNode(
-    val name: String,
+    private val rawName: String,
     private val staticDescription: String,
     protected val owner: Any,
     protected val javaField: Field,
 ) {
     constructor(option: ConfigOption, owner: Any, javaField: Field) : this(option.name, option.desc, owner, javaField)
 
+    /** The name, in the language of the mod. */
+    val name: String get() = com.kai.utils.Lang.tr(rawName)
+
     /** The text under the name. An info text whose field is a java.util.function.Supplier shows what it returns now. */
     open val description: String
-        get() = staticDescription
+        get() = com.kai.utils.Lang.tr(staticDescription)
 
     /** Stays the same every time the config screen is built: the class and field of the option. */
     val key: String get() = "${javaField.declaringClass.name}.${javaField.name}"
 
     /** The boolean option of the same class that locks this one while it is on (or off) ([DisabledBy]), if any. */
-    private val lockWhenOn: Boolean = javaField.getAnnotation(DisabledBy::class.java)?.whenOn ?: true
+    // Without [DisabledBy], the options of a class with an "enabled" toggle depend on it: locked while it is off
+    private val lockWhenOn: Boolean = javaField.getAnnotation(DisabledBy::class.java)?.whenOn ?: false
     private val disabledBy: Field? = javaField.getAnnotation(DisabledBy::class.java)?.let { annotation ->
         runCatching { owner.javaClass.getDeclaredField(annotation.field).also { it.isAccessible = true } }.getOrNull()
+    } ?: enabledToggle()
+
+    private fun enabledToggle(): Field? {
+        if (javaField.name == "enabled" || javaField.isAnnotationPresent(com.kai.config.core.Independent::class.java)) return null
+        if (javaField.isAnnotationPresent(ConfigEditorButton::class.java)) return null
+        val toggle = runCatching { owner.javaClass.getDeclaredField("enabled") }.getOrNull() ?: return null
+        if (toggle.type != Boolean::class.javaPrimitiveType) return null
+        return toggle.also { it.isAccessible = true }
     }
 
     /** Whether the option is locked right now by [DisabledBy]: shown greyed out and cannot be changed. */
@@ -87,7 +99,8 @@ sealed class OptionNode(
     class Dropdown(option: ConfigOption, owner: Any, javaField: Field, editor: ConfigEditorDropdown) :
         OptionNode(option, owner, javaField) {
         private val enumValues: Array<out Any>? = javaField.type.enumConstants
-        val labels: List<String> = enumValues?.map { it.toString() } ?: editor.values.toList()
+        val labels: List<String> get() = (enumValues?.map { it.toString() } ?: editorValues).map(com.kai.utils.Lang::tr)
+        private val editorValues = editor.values.toList()
 
         var selectedIndex: Int
             get() = if (enumValues != null) enumValues.indexOf(javaField.get(owner)) else javaField.getInt(owner)
@@ -126,7 +139,7 @@ sealed class OptionNode(
 
     class InfoText(private val option: ConfigOption, owner: Any, javaField: Field) : OptionNode(option, owner, javaField) {
         override val description: String
-            get() = (javaField.get(owner) as? java.util.function.Supplier<*>)?.get()?.toString() ?: option.desc
+            get() = com.kai.utils.Lang.tr((javaField.get(owner) as? java.util.function.Supplier<*>)?.get()?.toString() ?: option.desc)
     }
 
     /** A key (GLFW code, -1 or 0 for none) picked by pressing it. */
@@ -240,7 +253,7 @@ object ConfigModel {
     fun build(config: Any): List<CategoryNode> = config.javaClass.declaredFields.mapNotNull { field ->
         val category = field.getAnnotation(Category::class.java) ?: return@mapNotNull null
         field.isAccessible = true
-        CategoryNode(category.name, category.desc, readOptions(field.get(config)))
+        CategoryNode(com.kai.utils.Lang.tr(category.name), com.kai.utils.Lang.tr(category.desc), readOptions(field.get(config)))
     }
 
     internal fun readOptions(holder: Any): List<OptionNode> = holder.javaClass.declaredFields.mapNotNull { field ->

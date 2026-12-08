@@ -24,7 +24,7 @@ class ExperimentsConfig {
     val superpairs: ExperimentsSuperpairsConfig = ExperimentsSuperpairsConfig()
 
     @Expose
-    @ConfigOption(name = "Experiments Profit Tracker", desc = "Track the drops and XP of experiments.")
+    @ConfigOption(name = "Experiments Profit Tracker", desc = "Track the loot of experiments.")
     @Accordion
     val profitTracker: ExperimentsProfitTrackerConfig = ExperimentsProfitTrackerConfig()
 }
@@ -53,6 +53,14 @@ class ExperimentsAddonsConfig {
 
     @Expose
     @ConfigOption(
+        name = "Hide Button Tooltips",
+        desc = "Hide the tooltips of the game buttons and the hidden Superpairs cards while you play.",
+    )
+    @ConfigEditorBoolean
+    var hideItemNames: Boolean = true
+
+    @Expose
+    @ConfigOption(
         name = "Max Clicks Alert",
         desc = "Warn when you reach the most clicks that give rewards.",
     )
@@ -62,7 +70,7 @@ class ExperimentsAddonsConfig {
 
 class ExperimentsProfitTrackerConfig {
     @Expose
-    @ConfigOption(name = "Enabled", desc = "Track the drops and XP of experiments, shown in the Experimentation Table menus.")
+    @ConfigOption(name = "Enabled", desc = "Track the loot of experiments.")
     @ConfigEditorBoolean
     var enabled: Boolean = false
 
@@ -73,6 +81,7 @@ class ExperimentsProfitTrackerConfig {
 
     /** Set once the Since Last Ultra-Rare Drop line was added to a saved Stats list, so hiding it later sticks. */
     @Expose
+    @com.kai.config.core.NotInPresets
     var addedUltraRareStat: Boolean = false
 
     fun fixStats() {

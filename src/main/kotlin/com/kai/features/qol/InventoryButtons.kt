@@ -100,8 +100,9 @@ object InventoryButtons {
         })
     }
 
+    /** Not in the storage menus, where storage mods draw their own layout. */
     private fun shown(screen: AbstractContainerScreen<*>) =
-        config.buttons.any { active(it) }
+        config.buttons.any { active(it) } && !com.kai.utils.StorageMenus.isStorage(screen)
 
     private fun window(screen: AbstractContainerScreen<*>): Window {
         val access = screen as AbstractContainerScreenAccessor

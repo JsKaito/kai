@@ -36,6 +36,9 @@ object ChestValue {
 
     private val chestNames = Regex("""Chest|Large Chest|Personal Vault|Chest Storage|Wood Chest\+|Ender Chest \(\d+/\d+\)|.*Backpack.*Slot #\d+.*""")
 
+    /** The Ender Chest pages and backpacks of /storage, shown only with In Storage. */
+    private val storageNames = Regex("""Ender Chest \(\d+/\d+\)|.*Backpack.*Slot #\d+.*""")
+
     @HandleEvent
     fun onOpen(event: InventoryOpenEvent) = load(event.cleanInventoryName, event.items)
 
@@ -56,7 +59,7 @@ object ChestValue {
 
     private fun update() {
         lastUpdate = System.currentTimeMillis()
-        lines = if (isEnabled() && chestNames.matches(inventoryName)) buildLines() else emptyList()
+        lines = if (isEnabled() && chestNames.matches(inventoryName) && (config.inStorage || !storageNames.matches(inventoryName))) buildLines() else emptyList()
     }
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled

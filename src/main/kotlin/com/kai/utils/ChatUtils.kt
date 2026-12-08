@@ -19,14 +19,14 @@ object ChatUtils {
 
     /** A message with the prefix. Without [prefix], a plain line (to continue a message over several lines). */
     fun chat(message: String, prefix: Boolean = true) {
-        val text = Component.literal(INFO + message)
+        val text = Component.literal(INFO + Lang.tr(message))
         chat(text, prefix)
     }
 
     fun error(message: String) = chat(errorComponent(message))
 
     /** An error message (without the prefix, which [chat] adds), for adding click or hover events. */
-    fun errorComponent(message: String): MutableComponent = Component.literal(ERROR + message)
+    fun errorComponent(message: String): MutableComponent = Component.literal(ERROR + Lang.tr(message))
 
     /** The "Kai »" prefix: Kai in cyan, the arrow in dark gray. */
     fun prefix(): MutableComponent = Component.empty()

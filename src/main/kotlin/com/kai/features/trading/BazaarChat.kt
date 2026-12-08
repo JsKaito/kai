@@ -48,7 +48,7 @@ object BazaarChat {
         }
         if (config.backToBazaar) {
             setupPattern.find(message)?.let { match ->
-                val name = match.groupValues[1].trim()
+                val name = with(com.kai.utils.StringUtils) { match.groupValues[1].removeItemSymbol() }
                 event.replacement = event.chatComponent.copy().append(
                     button(" §e[Back to Bazaar]", "/bz $name", "§eClick to open $name in the bazaar again"),
                 )

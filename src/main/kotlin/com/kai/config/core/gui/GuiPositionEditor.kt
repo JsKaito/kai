@@ -61,6 +61,7 @@ class GuiPositionEditor : Screen(Component.literal("Kai GUI Editor")) {
             OverlayRenderer.draw(context, pos, entry.title, entry.lines)
         }
 
+        drawSnapLines(context)
         hovered?.let { drawLabelChip(context, it) }
         drawToolbar(context)
         drawShowAll(context, mouseX, mouseY)
@@ -166,6 +167,26 @@ class GuiPositionEditor : Screen(Component.literal("Kai GUI Editor")) {
         return true
     }
 
+    /**
+     * While an overlay is snapped, a line across the screen where it snapped: brighter for the screen's center
+     * (vertical, horizontal, or both).
+     */
+    private fun drawSnapLines(context: GuiGraphicsExtractor) {
+        if (grabbed == null) return
+        snapLineX?.let { x ->
+            val center = x == width / 2
+            val color = if (center) Theme.withAlpha(Theme.accent, 230) else Theme.withAlpha(0xFFFFFFFF.toInt(), 120)
+            val lx = x.coerceIn(0, width - 1)
+            context.fill(lx, 0, lx + 1, height, color)
+        }
+        snapLineY?.let { y ->
+            val center = y == height / 2
+            val color = if (center) Theme.withAlpha(Theme.accent, 230) else Theme.withAlpha(0xFFFFFFFF.toInt(), 120)
+            val ly = y.coerceIn(0, height - 1)
+            context.fill(0, ly, width, ly + 1, color)
+        }
+    }
+
     /** Lines an overlay can snap to horizontally: screen edges, center and other overlays. */
     private fun xTargets(moving: GuiEditManager.Entry): List<Int> = buildList {
         add(0)
@@ -174,6 +195,7 @@ class GuiPositionEditor : Screen(Component.literal("Kai GUI Editor")) {
         for (other in GuiEditManager.visibleEntries()) {
             if (other === moving) continue
             add(other.position.x)
+            add(other.position.x + other.scaledWidth / 2)
             add(other.position.x + other.scaledWidth)
         }
     }
@@ -185,6 +207,7 @@ class GuiPositionEditor : Screen(Component.literal("Kai GUI Editor")) {
         for (other in GuiEditManager.visibleEntries()) {
             if (other === moving) continue
             add(other.position.y)
+            add(other.position.y + other.scaledHeight / 2)
             add(other.position.y + other.scaledHeight)
         }
     }
@@ -247,7 +270,7 @@ class GuiPositionEditor : Screen(Component.literal("Kai GUI Editor")) {
     }
 
     private companion object {
-        const val SNAP_DISTANCE = 4
+        const val SNAP_DISTANCE = 6
         const val SHIFT_MODIFIER = com.mojang.blaze3d.platform.InputConstants.MOD_SHIFT
         const val KEY_RIGHT = com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT
         const val KEY_LEFT = com.mojang.blaze3d.platform.InputConstants.KEY_LEFT

@@ -101,7 +101,7 @@ class TrackerEditScreen(
             return
         }
         context.drawText(
-            if (data.edits.isNotEmpty()) "§eModified §7- the amounts are what you added or took away" else "§7Add or take away items with - and +, or click an amount to type it",
+            if (data.edits.isNotEmpty()) "§eModified §7- in brackets, what you added or took away" else "§7Add or take away items with - and +, or click an amount to type it",
             winX + 14, top + 2,
         )
         top += 16
@@ -136,24 +136,43 @@ class TrackerEditScreen(
         scroll = 0
     }
 
-    /** Every item the tracker can count plus the ones it has, in a fixed order so rows do not jump while editing. */
+    /** The order of each page's rows, worked out once so rows do not jump while editing. */
+    private val orders = mutableMapOf<Int, MutableList<String>>()
+
+    /**
+     * Every item the tracker can count plus the ones it has, the most valuable first. The order is kept while the
+     * editor is open; items gained meanwhile go at the end.
+     */
     private fun rows(page: Page, data: ItemTrackerData): List<Row> {
         val ids = LinkedHashSet<String>()
         ids += page.known()
         ids += data.items.keys
-        return ids.map { id ->
-            val item = data.items[id]
-            val name = ItemUtils.bookName(id, item?.name?.takeIf { it.isNotEmpty() } ?: ItemPriceApi.nameOfId(id).orEmpty())
-            Row(id, name, item?.amount ?: 0, data.edits[id] ?: 0)
-        }.sortedBy { it.name.removeColor().lowercase() }
+        val order = orders.getOrPut(pageIndex) {
+            ids.sortedWith(
+                compareByDescending<String> { ItemPriceApi.getPrice(it) ?: 0.0 }.thenBy { nameOf(data, it).removeColor().lowercase() },
+            ).toMutableList()
+        }
+        for (id in ids) if (id !in order) order += id
+        return order.filter { it in ids }.map { id ->
+            Row(id, nameOf(data, id), data.items[id]?.amount ?: 0, data.edits[id] ?: 0)
+        }
     }
+
+    private fun nameOf(data: ItemTrackerData, id: String): String =
+        ItemUtils.bookName(id, data.items[id]?.name?.takeIf { it.isNotEmpty() } ?: ItemPriceApi.nameOfId(id).orEmpty())
 
     private fun drawRow(context: GuiGraphicsExtractor, page: Page, row: Row, x: Int, y: Int, w: Int, h: Int) {
         context.roundedRect(x, y + 1, w, h - 2, 3, Theme.SURFACE)
         ItemIcons.get(row.id)?.let { icon ->
             context.blit(RenderPipelines.GUI_TEXTURED, icon, x + 5, y + 2, 0f, 0f, ICON, ICON, ICON, ICON)
         }
-        context.drawText(row.name, x + 8 + ICON + 2, y + (h - 8) / 2, Theme.TEXT)
+        // What was added or taken away by hand, after the name
+        val editNote = when {
+            row.edit > 0 -> " §a(+${row.edit.addSeparators()})"
+            row.edit < 0 -> " §c(${row.edit.addSeparators()})"
+            else -> ""
+        }
+        context.drawText(row.name + editNote, x + 8 + ICON + 2, y + (h - 8) / 2, Theme.TEXT)
 
         // [-] amount [+] on the right
         val buttonW = 18
@@ -163,7 +182,7 @@ class TrackerEditScreen(
         val minusX = amountX - buttonW
         val by = y + 2
         button(context, minusX, by, buttonW, h - 4, "-", enabled = row.amount > 0) { change(page, row.id, row.name, -1) }
-        // The amount shown is the hand edit: green when added, red when taken away
+        // The amount shown is what the tracker has, hand edits included
         if (editingId == row.id && editingPage == pageIndex) {
             // Typing: a box with the digits and a cursor
             context.roundedRect(amountX, by, amountW, h - 4, 3, Theme.SURFACE_HOVER)
@@ -172,8 +191,9 @@ class TrackerEditScreen(
             context.drawText(shown, amountX + (amountW - textWidth(shown)) / 2, y + (h - 8) / 2, Theme.TEXT)
         } else {
             val text = when {
-                row.edit > 0 -> "§a+${row.edit.addSeparators()}"
-                row.edit < 0 -> "§c${row.edit.addSeparators()}"
+                row.edit > 0 -> "§a${row.amount.addSeparators()}"
+                row.edit < 0 -> "§c${row.amount.addSeparators()}"
+                row.amount > 0 -> "§f${row.amount.addSeparators()}"
                 else -> "§70"
             }
             val hovered = isInside(mouseX.toDouble(), mouseY.toDouble(), amountX, by, amountW, h - 4) && y >= clipTop - h && y + h <= clipBottom + h
@@ -192,18 +212,21 @@ class TrackerEditScreen(
         commitEditing()
         editingId = row.id
         editingPage = pageIndex
-        buffer = if (row.edit != 0L) row.edit.toString() else ""
+        buffer = if (row.amount != 0L) row.amount.toString() else ""
     }
 
-    /** Applies what was typed. The name of the item is looked up again, the row may have been scrolled away. */
+    /**
+     * Applies the amount that was typed: the difference with what the tracker counted is kept as a hand edit. The
+     * name of the item is looked up again, the row may have been scrolled away.
+     */
     private fun commitEditing() {
         val id = editingId ?: return
         editingId = null
         val page = pages.getOrNull(editingPage) ?: return
         val data = page.data() ?: return
-        val value = (if (buffer == "-") 0 else buffer.toLongOrNull()) ?: return
-        val name = ItemUtils.bookName(id, data.items[id]?.name?.takeIf { it.isNotEmpty() } ?: ItemPriceApi.nameOfId(id).orEmpty())
-        setEdit(page, id, name, value)
+        val value = if (buffer.isEmpty()) 0 else buffer.toLongOrNull() ?: return
+        val tracked = (data.items[id]?.amount ?: 0) - (data.edits[id] ?: 0)
+        setEdit(page, id, nameOf(data, id), value - tracked)
     }
 
     private fun change(page: Page, id: String, name: String, delta: Long) {
@@ -285,8 +308,8 @@ class TrackerEditScreen(
     override fun charTyped(event: CharacterEvent): Boolean {
         if (editingId == null) return super.charTyped(event)
         val text = event.codepointAsString()
-        // Digits, and a minus first to take items away
-        if (buffer.length < 12 && (text.all { it.isDigit() } || (text == "-" && buffer.isEmpty()))) buffer += text
+        // The new amount, digits only
+        if (buffer.length < 12 && text.all { it.isDigit() }) buffer += text
         return true
     }
 

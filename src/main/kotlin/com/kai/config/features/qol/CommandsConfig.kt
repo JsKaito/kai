@@ -10,7 +10,7 @@ class CommandsConfig {
     @Expose
     @ConfigOption(
         name = "Tab Completion",
-        desc = "Complete item names with TAB in §e/ahs§7, §e/bz§7 and §e/gfs§7, and contacts in §e/call§7.",
+        desc = "Complete item names with Tab in /ahs, /bz and /gfs, and contacts in /call.",
     )
     @ConfigEditorBoolean
     var tabCompletion: Boolean = true

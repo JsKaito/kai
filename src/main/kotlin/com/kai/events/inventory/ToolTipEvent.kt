@@ -13,11 +13,11 @@ class ToolTipEvent(val itemStack: ItemStack, val toolTip: MutableList<Component>
     val lines: List<String> get() = toolTip.map { it.formattedText() }
 
     fun addLine(text: String) {
-        toolTip.add(Component.literal(text))
+        toolTip.add(Component.literal(com.kai.utils.Lang.tr(text)))
     }
 
     fun insertLine(index: Int, text: String) {
-        toolTip.add(index.coerceIn(0, toolTip.size), Component.literal(text))
+        toolTip.add(index.coerceIn(0, toolTip.size), Component.literal(com.kai.utils.Lang.tr(text)))
     }
 
     fun clear() = toolTip.clear()

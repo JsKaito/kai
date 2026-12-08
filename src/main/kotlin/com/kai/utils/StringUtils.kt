@@ -14,6 +14,14 @@ object StringUtils {
     /** Removes all § color and format codes. */
     fun String.removeColor(): String = replace(colorCodePattern, "")
 
+    private val itemSymbolPattern = Regex("^[^\\p{L}\\p{N}\\[(]+")
+
+    /**
+     * An item name without the symbol in front that some items have in game (gemstones: "⸕ Fine Amber Gemstone"),
+     * which commands like /gfs and /bz and the official item list do not know.
+     */
+    fun String.removeItemSymbol(): String = trim().replace(itemSymbolPattern, "").trim()
+
     /**
      * Converts a [Component] into a legacy string with § codes, like Hypixel messages looked on 1.8.
      * This is the format most regex patterns are written against.

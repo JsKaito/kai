@@ -27,5 +27,6 @@ class SearchHistoryConfig {
 
     /** Place (AUCTION, BAZAAR, MUSEUM, OTHER) -> its searches, the most recent first. Not shown in the config. */
     @Expose
+    @com.kai.config.core.NotInPresets
     var history: MutableMap<String, MutableList<String>> = mutableMapOf()
 }

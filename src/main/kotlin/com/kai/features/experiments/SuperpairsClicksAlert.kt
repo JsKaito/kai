@@ -47,13 +47,18 @@ object SuperpairsClicksAlert {
 
         // Done once the round at the top is the one after the last rewarded chain or series ("Chain of 9" -> Round 10).
         // The Stakes menu already counts the Metaphysical Serums drunk, so their rounds are taken off by Hypixel.
-        val shownRound = event.items[ROUND_SLOT]?.hoverName?.string?.removeColor()?.trim()
+        // The "Round: N" item: on top, or anywhere else in the menu
+        fun roundOf(stack: net.minecraft.world.item.ItemStack?) = stack?.hoverName?.string?.removeColor()?.trim()
             ?.let { roundPattern.matchEntire(it)?.groups?.get(1)?.value?.toIntOrNull() }
+        val shownRound = roundOf(event.items[ROUND_SLOT]) ?: event.items.values.firstNotNullOfOrNull { roundOf(it) }
         val round = shownRound ?: when {
             ExperimentationTableApi.inChronomatron -> ExperimentsAddonsHelper.currentChronomatronRound
             else -> ExperimentsAddonsHelper.currentUltraSequencerRound
         }
-        if (round <= roundsNeeded) return
+        // In Ultrasequencer the counter is one behind the series: finishing round 6 is the series of 7, so the alert
+        // comes as the counter goes from 6 to 7
+        val done = if (ExperimentationTableApi.inUltrasequencer && shownRound != null) round >= roundsNeeded else round > roundsNeeded
+        if (!done) return
 
         CutsceneSound.play(SoundEvents.NOTE_BLOCK_PLING.value(), 1.5f, 1f)
         ChatUtils.chat("You have reached the maximum extra Superpairs clicks from this add-on!")

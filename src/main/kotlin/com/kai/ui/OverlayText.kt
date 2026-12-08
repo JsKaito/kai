@@ -16,7 +16,8 @@ object OverlayText {
 
     private data class Segment(val text: String, val color: Int?)
 
-    private fun segments(text: String): List<Segment> {
+    private fun segments(original: String): List<Segment> {
+        val text = com.kai.utils.Lang.tr(original)
         val result = mutableListOf<Segment>()
         var color: Int? = null
         var last = 0

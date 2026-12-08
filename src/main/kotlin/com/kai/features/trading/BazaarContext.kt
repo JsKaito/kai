@@ -172,6 +172,9 @@ object BazaarContext {
         val clean = name.trim()
         if (clean.isEmpty()) return null
         ItemPriceApi.idOfName(clean)?.let { id -> ItemPriceApi.bazaarId(id)?.let { return it } }
+        // Gemstones start with their symbol in game, not in the item list
+        val plain = with(com.kai.utils.StringUtils) { clean.removeItemSymbol() }
+        if (plain != clean) ItemPriceApi.idOfName(plain)?.let { id -> ItemPriceApi.bazaarId(id)?.let { return it } }
         val level = roman(clean.substringAfterLast(' ')) ?: return null
         val enchant = EnchantData.byLoreName(clean.substringBeforeLast(' ')) ?: return null
         return "ENCHANTMENT_${enchant.nbtName.uppercase()}_$level"

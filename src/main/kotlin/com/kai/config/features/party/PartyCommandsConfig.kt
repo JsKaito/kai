@@ -10,6 +10,7 @@ class PartyCommandsConfig {
     @Expose
     @ConfigOption(name = "Invite Sound", desc = "Play a sound when you get a party invite.")
     @Accordion
+    @com.kai.config.core.Independent
     val inviteSound: com.kai.config.features.qol.PartyInviteSoundConfig = com.kai.config.features.qol.PartyInviteSoundConfig()
 
     @Expose

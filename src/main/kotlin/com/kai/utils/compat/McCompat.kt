@@ -54,6 +54,16 @@ object McCompat {
         }
     }
 
+    /** Whether the keyboard key [code] is held; false for no key. */
+    fun isKeyDown(code: Int): Boolean {
+        if (code <= 0) return false
+        //? if >=26.3 {
+        return com.mojang.blaze3d.platform.InputConstants.isKeyDown(code)
+        //?} else {
+        /*return com.mojang.blaze3d.platform.InputConstants.isKeyDown(minecraft.window, code)
+        *///?}
+    }
+
     /** The name of a key for the player, "None" when there is no key. */
     fun keyName(code: Int): String = if (code <= 0) "None" else keyOf(code).displayName.string
 

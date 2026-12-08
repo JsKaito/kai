@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Lets the mod make any entity glow in a color of its choice (the outline of rare Diana mobs), like Skyblock Overhaul.
- * The injections are only for 26.1: on 26.2 and later the glow has no effect and the mod draws a box instead.
+ * Every version still outlines an entity when isCurrentlyGlowing is true, in its getTeamColor.
  */
 @Mixin(Entity.class)
 public abstract class EntityGlowMixin implements GlowAccessor {
@@ -19,7 +19,6 @@ public abstract class EntityGlowMixin implements GlowAccessor {
     @Unique
     private int kai$glowColor = 0xFFFFFF;
 
-    //? if <26.2 {
     @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
     private void kai$teamColor(CallbackInfoReturnable<Integer> cir) {
         if (kai$glowing) cir.setReturnValue(kai$glowColor);
@@ -29,7 +28,6 @@ public abstract class EntityGlowMixin implements GlowAccessor {
     private void kai$currentlyGlowing(CallbackInfoReturnable<Boolean> cir) {
         if (kai$glowing) cir.setReturnValue(true);
     }
-    //?}
 
     @Override
     public void kai$setGlow(boolean glowing, int rgb) {

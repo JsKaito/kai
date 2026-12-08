@@ -9,7 +9,7 @@ import java.util.function.Supplier
 
 /** The Magic Find calculator: what you type is not saved, the result changes as you type. */
 class MagicFindCalculatorConfig {
-    @ConfigOption(name = "Drop Chance", desc = "Chance of the drop, like 0.25%, 0.25 or 1/400.")
+    @ConfigOption(name = "Drop Chance", desc = "Chance of the drop, as a percent or a fraction.")
     @ConfigEditorText
     @Placeholder("1/400")
     var chance: String = ""

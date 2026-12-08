@@ -7,7 +7,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 /** How the rare mobs are found and shown. What they tell you is in Alerts, and what they tell the party in Party Announcements. */
 class RareMobSharingConfig {
     @Expose
-    @ConfigOption(name = "Enabled", desc = "Waypoints on the rare mobs that you and your party find. Everything below needs it.")
+    @ConfigOption(name = "Enabled", desc = "Show waypoints on the rare mobs you and your party find.")
     @ConfigEditorBoolean
     var enabled: Boolean = true
 

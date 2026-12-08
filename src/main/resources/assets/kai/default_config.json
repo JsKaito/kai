@@ -1,0 +1,672 @@
+{
+ "general": {
+  "ironmanMode": false,
+  "priceSource": "HIGHEST"
+ },
+ "gui": {
+  "theme": {
+   "accent": "PASTEL_LILAC",
+   "overlayBackgroundOpacity": 0,
+   "textShadowStyle": "SHADOW"
+  },
+  "panels": {
+   "bazaar_bookmarks": {
+    "dx": -369,
+    "dy": -10,
+    "scale": 1
+   },
+   "bazaar_amounts": {
+    "dx": 101,
+    "dy": -36,
+    "scale": 1
+   },
+   "bazaar_saved_amounts": {
+    "dx": -69,
+    "dy": -50,
+    "scale": 1
+   },
+   "bazaar_order_book": {
+    "dx": 69,
+    "dy": -51,
+    "scale": 1
+   },
+   "search_history": {
+    "dx": -85,
+    "dy": -64,
+    "scale": 1
+   },
+   "auction_lbin_button": {
+    "dx": 0,
+    "dy": 0,
+    "scale": 1
+   },
+   "raw_craft_cost": {
+    "dx": -313,
+    "dy": 29,
+    "scale": 1
+   }
+  }
+ },
+ "inventory": {
+  "inventoryButtons": {
+   "buttonsPerRow": 8,
+   "buttons": [
+    {
+     "command": "ah",
+     "icon": "MENU_AUCTION_AGENT",
+     "row": "BOTTOM",
+     "slot": 7,
+     "enabled": true
+    },
+    {
+     "command": "bz",
+     "icon": "MENU_BAZAAR",
+     "row": "BOTTOM",
+     "slot": 6,
+     "enabled": true
+    },
+    {
+     "command": "sacks",
+     "icon": "MENU_SACK_OF_SACKS",
+     "row": "BOTTOM",
+     "slot": 4,
+     "enabled": true
+    },
+    {
+     "command": "ab",
+     "icon": "MENU_ACCESSORY_BAG",
+     "row": "BOTTOM",
+     "slot": 3,
+     "enabled": true
+    },
+    {
+     "command": "rng",
+     "icon": "emerald",
+     "row": "TOP",
+     "slot": 7,
+     "enabled": true
+    },
+    {
+     "command": "hub",
+     "icon": "HUB_PORTAL",
+     "row": "BOTTOM",
+     "slot": 0,
+     "enabled": true
+    },
+    {
+     "command": "is",
+     "icon": "grass_block",
+     "row": "BOTTOM",
+     "slot": 1,
+     "enabled": true
+    },
+    {
+     "command": "/crafthelper",
+     "icon": "crafter",
+     "enabled": true
+    }
+   ]
+  },
+  "itemPrices": {
+   "enabled": true,
+   "bazaar": true,
+   "lowestBin": true,
+   "averagePrice": true,
+   "roundPrices": false,
+   "estimatedValue": true,
+   "breakdown": true,
+   "stackOnShift": true,
+   "rawCraftCost": true,
+   "craftHelperCheapest": false,
+   "npcPrice": true
+  },
+  "enchantColors": {
+   "enabled": true,
+   "maxColor": "GOLD",
+   "nearMaxColor": "YELLOW"
+  },
+  "itemProtection": {
+   "enabled": true
+  },
+  "slotLocking": {
+   "enabled": false
+  },
+  "itemRarityBackground": {
+   "enabled": true,
+   "opacity": 0.70000005,
+   "showInHotbar": true,
+   "showOnPets": true
+  },
+  "equippedPet": {
+   "enabled": true,
+   "showLevel": true,
+   "candyIndicator": true
+  },
+  "chestValue": {
+   "enabled": true,
+   "itemToShow": 15,
+   "ignoreSoulbound": false,
+   "showStacks": true,
+   "sortingType": "DESCENDING",
+   "position": {
+    "x": 35,
+    "y": 140,
+    "scale": 0.8
+   }
+  }
+ },
+ "commands": {
+  "tabCompletion": true
+ },
+ "auctionHouse": {
+  "undercutLore": true,
+  "highlightSold": true,
+  "warnBelowNpc": true,
+  "pricePerItem": true,
+  "bestValueDot": false
+ },
+ "bazaar": {
+  "tracking": {
+   "undercutAlert": true,
+   "matchedAlert": true
+  },
+  "ordersMenu": {
+   "statusLore": true,
+   "fillTime": true,
+   "claimable": true
+  },
+  "hud": {
+   "enabled": true,
+   "outsideBazaar": false,
+   "inMenus": false,
+   "orderValue": true,
+   "dailyLimit": true,
+   "position": {
+    "x": 35,
+    "y": 60,
+    "scale": 0.7
+   }
+  },
+  "protection": {
+   "enabled": true,
+   "blockInstant": true,
+   "blockBigUndercut": true,
+   "maxUndercut": 25,
+   "blockBelowNpc": true
+  },
+  "signs": {
+   "presets": true,
+   "presetList": "64, 160, 320, 640, 1k, 2240, 4480, 10k, 71680"
+  },
+  "alerts": {
+   "chat": true,
+   "title": false,
+   "sound": true,
+   "reminder": true
+  },
+  "bookmarks": {
+   "enabled": true
+  },
+  "links": {
+   "enabled": true,
+   "site": "SKYBLOCK_BZ"
+  },
+  "chat": {
+   "hideTransient": true,
+   "filledShortcut": true,
+   "backToBazaar": true
+  },
+  "dailyLimit": {
+   "limit": "15b",
+   "tax": "1.25"
+  },
+  "essence": {
+   "enabled": true
+  }
+ },
+ "party": {
+  "inviteSound": {
+   "enabled": true,
+   "volume": 0.8
+  },
+  "enabled": true,
+  "utility": {
+   "warp": true,
+   "transfer": false,
+   "transferWarp": false,
+   "allInvite": true,
+   "inviteBack": true,
+   "coords": true,
+   "ping": true,
+   "tps": true
+  },
+  "profitCommands": {
+   "profit": true
+  },
+  "diana": {
+   "burrows": true,
+   "shame": true,
+   "mobs": true,
+   "drops": true,
+   "chances": true
+  }
+ },
+ "rngAnimations": {
+  "animations": {
+   "rareDrops": {
+    "animation": true,
+    "sound": true,
+    "volume": 0.8
+   },
+   "vanguardCorpse": {
+    "enabled": true,
+    "speed": 2
+   },
+   "dyeDrop": {
+    "enabled": true
+   }
+  },
+  "rngMeterWarning": {
+   "enabled": true,
+   "sound": true,
+   "rngMeterFractions": true
+  }
+ },
+ "qol": {
+  "visual": {
+   "fullbright": true,
+   "hidePotionEffects": true,
+   "hideHyperionExplosions": false
+  },
+  "searchHistory": {
+   "enabled": true,
+   "suggestions": true,
+   "length": 10
+  },
+  "warpMenu": {
+   "enabled": true,
+   "hideLocked": false,
+   "alwaysShowAllWarps": true,
+   "solidBackground": false,
+   "hoverOutline": true
+  },
+  "misc": {
+   "chocolateFactoryShortcut": true,
+   "timeTowerReady": true,
+   "supercraftSacks": true,
+   "scrollableTooltips": true
+  },
+  "bits": {
+   "scoreboardAvailable": true,
+   "showBitsOnCookie": true,
+   "enableWarning": true,
+   "notificationSound": true,
+   "bitsGainChatMessage": true
+  }
+ },
+ "diana": {
+  "burrows": {
+   "enabled": true,
+   "guessFromSpade": true,
+   "guessFromArrow": true,
+   "multiGuesses": true,
+   "nearbyBurrows": true,
+   "groupNearbyBurrows": true,
+   "chainEndsLast": true,
+   "lineToNearest": true,
+   "avoidDeadMobHitbox": true,
+   "textScale": 1,
+   "warp": {
+    "enabled": true,
+    "warps": {
+     "hub": true,
+     "castle": true,
+     "crypt": false,
+     "darkAuction": true,
+     "museum": false,
+     "wizard": true,
+     "stonks": false,
+     "taylor": false
+    },
+    "distanceDifference": 50
+   },
+   "customization": {
+    "startColor": "GREEN",
+    "mobColor": "RED",
+    "treasureColor": "GOLD",
+    "guessColor": "AQUA",
+    "style": "FULL"
+   }
+  },
+  "rareMobSharing": {
+   "enabled": true,
+   "scanWorld": true,
+   "highlight": true,
+   "line": true,
+   "hideOwn": true,
+   "killTime": true,
+   "sphinxSolver": true
+  },
+  "alerts": {
+   "rareMobTitle": true,
+   "sound": true,
+   "cocoonTitle": true,
+   "lootshareNotice": true,
+   "useSpadeTitle": true,
+   "useSpadeDistance": 80,
+   "noShuriken": true
+  },
+  "partyAnnouncements": {
+   "share": true,
+   "announceCocoon": true
+  },
+  "profitTracker": {
+   "enabled": true,
+   "stats": [
+    "TOTAL_PROFIT",
+    "PROFIT_PER_HOUR",
+    "DIVIDER",
+    "TOTAL_TIME",
+    "BURROWS",
+    "SESSION_PROFIT",
+    "SESSION_TIME"
+   ],
+   "shownItems": 10,
+   "inMenus": false,
+   "dangerZone": {},
+   "position": {
+    "x": 35,
+    "y": 25,
+    "scale": 1
+   }
+  },
+  "shameTracker": {
+   "enabled": true,
+   "inMenus": false,
+   "position": {
+    "x": 35,
+    "y": 140,
+    "scale": 0.8
+   }
+  }
+ },
+ "experiments": {
+  "addons": {
+   "enabled": true,
+   "highlightNextClick": true,
+   "preventMisclicks": true,
+   "hideItemNames": true,
+   "maxSequenceAlert": true
+  },
+  "superpairs": {
+   "keepItemsVisible": true,
+   "highlightPairs": true
+  },
+  "profitTracker": {
+   "enabled": true,
+   "stats": [
+    "TOTAL_PROFIT",
+    "DIVIDER",
+    "EXPERIMENTS_DONE",
+    "SINCE_ULTRA_RARE",
+    "SESSION_PROFIT",
+    "ENCHANTING_EXP",
+    "BITS_SPENT"
+   ],
+   "shownItems": 10,
+   "dangerZone": {},
+   "position": {
+    "x": 5,
+    "y": 135,
+    "scale": 1
+   }
+  }
+ },
+ "fishing": {
+  "hook": {
+   "title": true,
+   "titleText": "&6fih",
+   "sound": true,
+   "bobberStuck": true,
+   "bobberStuckSound": true
+  },
+  "rareCatches": {
+   "alertOwnCatches": true,
+   "playSound": true,
+   "announceRareInParty": true,
+   "cocoonTitle": true,
+   "cocoonShareInParty": true
+  },
+  "profitTracker": {
+   "enabled": true,
+   "onlySpotItems": true,
+   "stats": [
+    "TOTAL_PROFIT",
+    "PROFIT_PER_HOUR",
+    "DIVIDER",
+    "TOTAL_TIME",
+    "CATCHES",
+    "SESSION_PROFIT",
+    "SESSION_TIME"
+   ],
+   "shownItems": 10,
+   "maxItemsAtOnce": 500,
+   "inMenus": false,
+   "dangerZone": {},
+   "position": {
+    "x": 35,
+    "y": 25,
+    "scale": 0.8
+   }
+  }
+ },
+ "mining": {
+  "hotm": {
+   "highlightEnabledPerks": true,
+   "levelStackSize": true,
+   "powderSpent": true,
+   "currentPowder": true
+  },
+  "commissions": {
+   "enabled": false,
+   "progressBar": false,
+   "position": {
+    "x": 35,
+    "y": 140,
+    "scale": 1
+   }
+  },
+  "forgeHud": {
+   "enabled": false,
+   "inMenus": true,
+   "position": {
+    "x": 5,
+    "y": 100,
+    "scale": 1
+   }
+  },
+  "pickaxeAbility": {
+   "display": true,
+   "sound": true,
+   "volume": 0.8,
+   "position": {
+    "x": 389,
+    "y": 356,
+    "scale": 1
+   }
+  },
+  "miningEvent": {
+   "enabled": false,
+   "outsideMining": false,
+   "position": {
+    "x": 228,
+    "y": 58,
+    "scale": 1
+   }
+  },
+  "mineshaft": {
+   "pity": {
+    "enabled": true,
+    "position": {
+     "x": 228,
+     "y": 25,
+     "scale": 1
+    }
+   },
+   "mineshaftInfo": true,
+   "infoTitle": true,
+   "infoParty": true,
+   "corpseWaypoints": true,
+   "possibleSpots": true,
+   "autoShare": true,
+   "partyCorpses": true,
+   "hideLooted": false,
+   "entrance": true
+  },
+  "misc": {
+   "actualPowder": true,
+   "forgeNotification": true
+  },
+  "vanguardCorpseTracker": {
+   "enabled": true,
+   "showIn": "VANGUARD_SHAFTS",
+   "stats": [
+    "TOTAL_PROFIT",
+    "DIVIDER",
+    "SESSION_PROFIT",
+    "VANGUARDS_OPENED"
+   ],
+   "shownItems": 10,
+   "warpPayment": "",
+   "leavePartyAfterPaying": false,
+   "leaveMessage": "",
+   "inMenus": false,
+   "dangerZone": {},
+   "position": {
+    "x": 35,
+    "y": 25,
+    "scale": 1
+   }
+  },
+  "crystalNucleusTracker": {
+   "enabled": true,
+   "showOutsideNucleus": false,
+   "profitPerRun": true,
+   "stats": [
+    "TOTAL_PROFIT",
+    "PROFIT_PER_HOUR",
+    "DIVIDER",
+    "RUNS",
+    "TOTAL_TIME",
+    "SESSION_PROFIT",
+    "SESSION_TIME"
+   ],
+   "shownItems": 10,
+   "inMenus": false,
+   "dangerZone": {},
+   "position": {
+    "x": 35,
+    "y": 25,
+    "scale": 1
+   }
+  },
+  "ghostTracker": {
+   "enabled": true,
+   "stats": [
+    "TOTAL_PROFIT",
+    "PROFIT_PER_HOUR",
+    "DIVIDER",
+    "KILLS",
+    "TOTAL_TIME",
+    "SESSION_PROFIT",
+    "SESSION_TIME"
+   ],
+   "shownItems": 10,
+   "inMenus": false,
+   "dangerZone": {},
+   "position": {
+    "x": 35,
+    "y": 26,
+    "scale": 1
+   }
+  }
+ },
+ "foraging": {
+  "hotf": {
+   "highlightEnabledPerks": true,
+   "levelStackSize": true,
+   "whispersSpent": true,
+   "currentWhispers": true
+  }
+ },
+ "garden": {
+  "visitorRewards": {
+   "enabled": true,
+   "title": false,
+   "sound": true,
+   "blockRefusing": true,
+   "rewards": [
+    "SPACE_HELMET",
+    "DYE_WILD_STRAWBERRY",
+    "COPPER_DYE",
+    "JELLY_GREENHOUSE_SKIN",
+    "FAST_FOOD_BARN_SKIN",
+    "FARMING_EXP_BOOST_EPIC",
+    "DEDICATION",
+    "REPLENISH",
+    "CULTIVATING",
+    "DELICATE",
+    "MUSIC_RUNE",
+    "HARVEST_HARBINGER",
+    "OVERGROWN_GRASS",
+    "GREEN_BANDANA",
+    "FLOWERING_BOUQUET",
+    "FRUIT_BOWL",
+    "HYPERCHARGE_CHIP",
+    "QUICKDRAW_CHIP",
+    "FARMING_CONTEST_DISPLAY",
+    "VISITORS_GRATITUDE",
+    "ASTRONAUT_PERSONALITY"
+   ]
+  }
+ },
+ "rift": {
+  "ubikCube": {
+   "timer": false,
+   "onlyWhenReady": false,
+   "reminder": true,
+   "position": {
+    "x": 389,
+    "y": 26,
+    "scale": 1
+   }
+  }
+ },
+ "slayer": {
+  "profitTracker": {
+   "revenant": true,
+   "tarantula": true,
+   "sven": true,
+   "voidgloom": true,
+   "inferno": true,
+   "vampire": true,
+   "stats": [
+    "TOTAL_BOSSES_KILLED",
+    "TOTAL_PROFIT",
+    "PROFIT_PER_HOUR",
+    "DIVIDER",
+    "TOTAL_TIME",
+    "SESSION_TIME",
+    "SESSION_PROFIT"
+   ],
+   "shownItems": 8,
+   "inMenus": false,
+   "dangerZone": {},
+   "position": {
+    "x": 35,
+    "y": 25,
+    "scale": 1
+   }
+  }
+ }
+}

@@ -11,12 +11,13 @@ class RngMeterWarningConfig {
     var enabled: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Warning Sound", desc = "Sound of the warning.")
+    @ConfigOption(name = "Warning Sound", desc = "Play a sound with the warning.")
     @ConfigEditorBoolean
     var sound: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Fractions", desc = "Also show the odds of every RNG meter item as a fraction, like 1/400.")
+    @ConfigOption(name = "Fractions", desc = "Also show the odds of every RNG meter item as a fraction.")
     @ConfigEditorBoolean
+    @com.kai.config.core.Independent
     var rngMeterFractions: Boolean = true
 }

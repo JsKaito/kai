@@ -56,12 +56,24 @@ object IconCatalog {
     }
 
     /** One icon. Its item is built on the render thread the first time it is drawn. */
-    class Entry(val id: String, val name: String, val category: Category, private val build: () -> ItemStack) {
+    class Entry(
+        val id: String,
+        val name: String,
+        val category: Category,
+        /** The model of Hypixel's resource pack ("hypixel_skyblock:item/..."), used once the pack is loaded. */
+        private val itemModel: String? = null,
+        private val build: () -> ItemStack,
+    ) {
         val searchText: String = "${name.replace(colorCode, "")} $id".lowercase()
         private val cacheKey = "${category.name}:$id"
 
-        /** The item, built now if needed. */
-        val stack: ItemStack get() = stackCache.getOrPut(cacheKey) { create() }
+        /** The item, built now if needed; built again once Hypixel's resource pack brings its model. */
+        val stack: ItemStack
+            get() {
+                val cached = stackCache[cacheKey]
+                if (cached != null && (itemModel == null || cached.has(DataComponents.ITEM_MODEL) || !hasModel(itemModel))) return cached
+                return create().also { stackCache[cacheKey] = it }
+            }
 
         /** The item if it was built, or builds it while [budget] allows; null means "not this frame". */
         fun stackOrNull(budget: IntArray): ItemStack? {
@@ -73,6 +85,7 @@ object IconCatalog {
 
         private fun create(): ItemStack = runCatching(build).getOrElse { ItemStack(Items.PAPER) }.also {
             it.set(DataComponents.CUSTOM_NAME, Component.literal(name))
+            itemModel?.let { model -> applyModel(it, model) }
         }
     }
 
@@ -130,6 +143,12 @@ object IconCatalog {
     fun iconStack(id: String): ItemStack {
         if (id.isEmpty()) return paper
         get(id)?.let { return it.stack }
+        // Items the official list does not have (minion fuels, pets, shards...): how the NEU repository draws them
+        com.kai.data.CraftRecipes.icons[id]?.let { icon ->
+            return vanillaStacks.getOrPut("neu:$id") {
+                icon.texture?.let { headStack(it) } ?: ItemStack(LegacyItems.of(icon.material, icon.damage))
+            }
+        }
         return vanillaStacks.getOrPut(id.lowercase()) { minecraftItem(id.lowercase())?.let(::ItemStack) ?: paper }
     }
 
@@ -170,7 +189,8 @@ object IconCatalog {
             val name = rarityColor(item.get("tier")?.asString) + (item.get("name")?.asString ?: id)
             val skin = item.getAsJsonObject("skin")?.get("value")?.asString
             val category = if (skin != null) Category.HEADS else Category.SKYBLOCK
-            Entry(id, name, category) { skyBlockStack(item, skin) }
+            val model = item.get("item_model")?.takeIf { it.isJsonPrimitive }?.asString
+            Entry(id, name, category, model) { skyBlockStack(item, skin) }
         }.sortedBy { it.searchText }
         builtFrom = items
         publish()
@@ -285,6 +305,27 @@ object IconCatalog {
         "SPECIAL", "VERY_SPECIAL" -> "§c"
         "ULTIMATE", "ADMIN" -> "§4"
         else -> "§f"
+    }
+
+    /** Whether the loaded resource packs have the item model [model] (Hypixel's pack is only there on the server). */
+    private val modelChecks = HashMap<String, Pair<Long, Boolean>>()
+
+    fun hasModel(model: String): Boolean {
+        val now = System.currentTimeMillis()
+        modelChecks[model]?.let { (at, present) -> if (present || now - at < 5_000) return present }
+        val id = Identifier.tryParse(model) ?: return false
+        val definition = Identifier.tryBuild(id.namespace, "items/${id.path}.json") ?: return false
+        val present = runCatching {
+            net.minecraft.client.Minecraft.getInstance().resourceManager.getResource(definition).isPresent
+        }.getOrDefault(false)
+        modelChecks[model] = now to present
+        return present
+    }
+
+    /** Draws [stack] with Hypixel's model [model] when its resource pack is loaded. */
+    private fun applyModel(stack: ItemStack, model: String) {
+        if (!hasModel(model)) return
+        Identifier.tryParse(model)?.let { stack.set(DataComponents.ITEM_MODEL, it) }
     }
 
     /** A Minecraft item by its id ("diamond_sword"), or null. */

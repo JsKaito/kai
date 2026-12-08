@@ -73,11 +73,12 @@ object Render2D {
         fillGradient(x1, y1, x2, y2, top, bottom)
 
     fun GuiGraphicsExtractor.drawText(text: String, x: Int, y: Int, color: Int = Theme.TEXT, shadow: Boolean = false) {
-        text(font, text, x, y, color, shadow)
+        text(font, com.kai.utils.Lang.tr(text), x, y, color, shadow)
     }
 
     fun GuiGraphicsExtractor.drawCenteredText(text: String, centerX: Int, y: Int, color: Int = Theme.TEXT, shadow: Boolean = false) {
-        text(font, text, centerX - font.width(text) / 2, y, color, shadow)
+        val shown = com.kai.utils.Lang.tr(text)
+        text(font, shown, centerX - font.width(shown) / 2, y, color, shadow)
     }
 
     /** Text where every character is colored along a gradient. */
@@ -100,7 +101,7 @@ object Render2D {
         }
     }
 
-    fun textWidth(text: String): Int = font.width(text)
+    fun textWidth(text: String): Int = font.width(com.kai.utils.Lang.tr(text))
 
     fun isInside(mouseX: Double, mouseY: Double, x: Int, y: Int, width: Int, height: Int): Boolean =
         mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height

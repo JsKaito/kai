@@ -4,7 +4,7 @@ import com.kai.Kai
 import com.kai.api.event.HandleEvent
 import com.kai.data.InventoryData
 import com.kai.events.inventory.ToolTipEvent
-import com.kai.events.render.SlotBackgroundEvent
+import com.kai.events.render.SlotForegroundEvent
 import com.kai.module.KaiModule
 import com.kai.utils.ItemUtils.getCleanLore
 import com.kai.utils.ItemUtils.getCleanName
@@ -17,14 +17,13 @@ import net.minecraft.world.item.ItemStack
 
 /**
  * Auction House browsing (the browser and its searches): a stack of several items shows its price per item under the
- * price, and among the BIN auctions of the same item on the page the cheapest per item is marked in green.
+ * price, and among the BIN auctions of the same item on the page the cheapest per item gets a gold dot.
  */
 @KaiModule
 object AuctionPerItem {
     private val config get() = Kai.config.auctionHouse
 
     private val pricePattern = Regex("^(Buy it now|Top bid|Starting bid): ([0-9,]+) coins")
-    private const val BEST_COLOR = 0x9055FF55.toInt()
 
     private class Price(val perItem: Double, val bin: Boolean)
 
@@ -58,10 +57,16 @@ object AuctionPerItem {
         if (coins >= 100) Math.round(coins).addSeparators() else "%.1f".format(coins).removeSuffix(".0")
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSlotBackground(event: SlotBackgroundEvent) {
-        if (!config.highlightBestValue || !inBrowser()) return
-        if (event.slot.container is Inventory) return
-        if (event.index in best(event.screen)) event.highlight(BEST_COLOR)
+    fun onSlotForeground(event: SlotForegroundEvent) {
+        if (!config.bestValueDot || !inBrowser() || !event.inMenu) return
+        if (event.slot.index in best(event.screen)) goldDot(event.context, event.slot.x + 11, event.slot.y)
+    }
+
+    /** A small round gold dot of 5x5 pixels at [x], [y], in the top right corner of the slot. */
+    private fun goldDot(context: net.minecraft.client.gui.GuiGraphicsExtractor, x: Int, y: Int) {
+        context.fill(x + 1, y, x + 4, y + 5, 0xFF7A5A00.toInt())
+        context.fill(x, y + 1, x + 5, y + 4, 0xFF7A5A00.toInt())
+        context.fill(x + 1, y + 1, x + 4, y + 4, 0xFFFFC21A.toInt())
     }
 
     /** The slots of the cheapest BIN per item of each item with more than one BIN on the page; read again when the page changes. */

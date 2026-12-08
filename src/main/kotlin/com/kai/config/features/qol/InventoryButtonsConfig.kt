@@ -13,7 +13,7 @@ class InventoryButtonsConfig {
     @Expose
     @ConfigOption(
         name = "Buttons per Row",
-        desc = "How many buttons fit in each row. A row always goes from one side of the inventory to the other.",
+        desc = "How many buttons fit in each row.",
     )
     @ConfigEditorSlider(minValue = 6f, maxValue = 12f, minStep = 1f)
     var buttonsPerRow: Float = 9f

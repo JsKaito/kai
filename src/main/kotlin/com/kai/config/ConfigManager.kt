@@ -3,8 +3,13 @@
 import com.kai.utils.compat.McCompat
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import com.google.gson.annotations.Expose
+import java.lang.reflect.Field
+import java.lang.reflect.Modifier
 import com.kai.Kai
+import com.kai.config.core.NotInPresets
 import com.kai.config.gui.ConfigScreen
 import com.kai.config.storage.Storage
 import com.kai.test.command.ErrorManager
@@ -50,7 +55,7 @@ object ConfigManager {
     private var editor: MoulConfigEditor<KaiConfig>? = null
 
     fun load() {
-        config = read(configFile, KaiConfig::class.java, ::movePaths) ?: KaiConfig()
+        config = readConfig()
         storage = read(storageFile, Storage::class.java) ?: Storage()
         editor = null
         migrate()
@@ -60,6 +65,7 @@ object ConfigManager {
 
     /** Brings settings saved by older versions up to date. */
     private fun migrate() {
+        config.presets.custom.forEach { preset -> preset.data?.let(::cleanPreset) }
         config.slayer.profitTracker.fixStats()
         config.experiments.profitTracker.fixStats()
         config.general.fixPriceSource()
@@ -93,6 +99,9 @@ object ConfigManager {
         "qol.timeTowerReady" to "qol.misc.timeTowerReady",
         "qol.supercraftSacks" to "qol.misc.supercraftSacks",
         "diana.warps" to "diana.burrows.warp.warps",
+        "mining.misc.forgeNotification" to "mining.forgeHud.finishedMessage",
+        "qol.misc.scrollableTooltips" to "inventory.tooltips.scrollableTooltips",
+        "qol.misc.missingEnchants" to "inventory.tooltips.missingEnchants",
     )
 
     /**
@@ -134,23 +143,128 @@ object ConfigManager {
      * presets list is never replaced, so loading a preset does not lose the others. The config is saved.
      */
     fun applyConfigTree(tree: JsonObject) {
-        val current = configTree()
-        val merged = deepMerge(current, tree.deepCopy().also(::movePaths))
-        current.get(PRESETS_KEY)?.let { merged.add(PRESETS_KEY, it.deepCopy()) }
-        config = gson.fromJson(merged, KaiConfig::class.java)
+        val data = tree.deepCopy().also(::movePaths)
+        data.remove(PRESETS_KEY)
+        val skipped = applyInto(config, data, preset = true)
+        if (skipped.isNotEmpty()) Kai.logger.warn("Settings of the preset that no longer fit, kept as they were: $skipped")
         editor = null
         migrate()
         saveConfig()
     }
 
-    private fun deepMerge(base: JsonObject, over: JsonObject): JsonObject {
-        val result = base.deepCopy()
-        for ((key, value) in over.entrySet()) {
-            val existing = result.get(key)
-            if (existing is JsonObject && value is JsonObject) result.add(key, deepMerge(existing, value))
-            else result.add(key, value.deepCopy())
+    /**
+     * Lays [json] over [target] setting by setting, matched by name, so the order never matters. A setting the mod no
+     * longer has is ignored, one the JSON lacks keeps its current value, and one whose saved value no longer fits (another
+     * type, a choice that was removed) keeps its current value too: one bad setting never loses the others.
+     * Returns the paths of the settings that did not fit.
+     */
+    private fun applyInto(target: Any, json: JsonObject, path: String = "", preset: Boolean = false): List<String> {
+        val skipped = mutableListOf<String>()
+        for (field in exposedFields(target.javaClass)) {
+            // The user's own data (bookmarks, histories, shortcuts...) is never changed by a preset
+            if (preset && field.getAnnotation(NotInPresets::class.java) != null) continue
+            val value = json.get(field.name) ?: continue
+            val key = if (path.isEmpty()) field.name else "$path.${field.name}"
+            field.isAccessible = true
+            val current = runCatching { field.get(target) }.getOrNull()
+            if (value is JsonObject && current != null && isSettingsHolder(current.javaClass)) {
+                skipped += applyInto(current, value, key, preset)
+                continue
+            }
+            val parsed = runCatching { gson.fromJson<Any?>(value, field.genericType) }.getOrNull()
+            if (parsed == null || (!field.type.isPrimitive && !field.type.isInstance(parsed))) {
+                skipped += key
+                continue
+            }
+            // Choices removed from the mod come back as null in lists and maps
+            when (parsed) {
+                is MutableCollection<*> -> parsed.removeAll { it == null }
+                is MutableMap<*, *> -> parsed.entries.removeAll { it.key == null || it.value == null }
+            }
+            if (runCatching { field.set(target, parsed) }.isFailure) skipped += key
         }
-        return result
+        return skipped
+    }
+
+    /**
+     * [settings] as JSON for a preset: only the settings, without the presets list and without the user's own data
+     * (fields marked [NotInPresets]).
+     */
+    fun presetTree(settings: Any = config): JsonObject {
+        val tree = gson.toJsonTree(settings).asJsonObject
+        tree.remove(PRESETS_KEY)
+        stripUserData(settings, tree)
+        return tree
+    }
+
+    /** Takes the user's own data out of a preset saved or shared by an older version. */
+    fun cleanPreset(data: JsonObject) {
+        data.remove(PRESETS_KEY)
+        stripUserData(config, data)
+    }
+
+    private fun stripUserData(holder: Any, json: JsonObject) {
+        for (field in exposedFields(holder.javaClass)) {
+            if (field.getAnnotation(NotInPresets::class.java) != null) {
+                json.remove(field.name)
+                continue
+            }
+            val child = json.get(field.name) as? JsonObject ?: continue
+            field.isAccessible = true
+            val value = runCatching { field.get(holder) }.getOrNull() ?: continue
+            if (isSettingsHolder(value.javaClass)) stripUserData(value, child)
+        }
+    }
+
+    private fun exposedFields(type: Class<*>): List<Field> =
+        generateSequence(type) { it.superclass }.takeWhile { it != Any::class.java }
+            .flatMap { it.declaredFields.asSequence() }
+            .filter { it.getAnnotation(Expose::class.java) != null && !Modifier.isStatic(it.modifiers) && !Modifier.isTransient(it.modifiers) }
+            .toList()
+
+    /** A group of settings (a category or an option made of several values), filled in field by field. */
+    private fun isSettingsHolder(type: Class<*>): Boolean =
+        !type.isEnum && !type.name.startsWith("java.") && !JsonElement::class.java.isAssignableFrom(type) &&
+            exposedFields(type).isNotEmpty()
+
+    /** The saved settings, read setting by setting like a preset, so a change in the mod never loses the rest. */
+    /**
+     * The settings the mod ships with: the code defaults with assets/kai/default_config.json on top (positions, features,
+     * inventory buttons...). The user's own data and key binds are not in it.
+     */
+    fun defaultConfig(): KaiConfig {
+        val settings = KaiConfig()
+        runCatching {
+            val stream = ConfigManager::class.java.getResourceAsStream("/assets/kai/default_config.json") ?: return settings
+            val tree = stream.reader(Charsets.UTF_8).use { com.google.gson.JsonParser.parseReader(it).asJsonObject }
+            movePaths(tree)
+            applyInto(settings, tree, preset = true)
+        }.onFailure { Kai.logger.warn("Could not read the default config", it) }
+        return settings
+    }
+
+    private fun readConfig(): KaiConfig {
+        val fresh = defaultConfig()
+        if (!configFile.exists()) return fresh
+        try {
+            val tree = com.google.gson.JsonParser.parseString(Files.readString(configFile)).asJsonObject
+            movePaths(tree)
+            val skipped = applyInto(fresh, tree)
+            if (skipped.isNotEmpty()) {
+                backup(configFile)
+                Kai.logger.warn("Settings that no longer fit were reset: $skipped")
+            }
+        } catch (e: Exception) {
+            val copy = backup(configFile)
+            Kai.logger.error("Could not read $configFile, a copy was saved to $copy", e)
+        }
+        return fresh
+    }
+
+    private fun backup(file: Path): Path {
+        val copy = file.resolveSibling("${file.fileName}.broken-${System.currentTimeMillis()}")
+        Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING)
+        return copy
     }
 
     /** The key of the Presets category in the config file. */

@@ -18,6 +18,11 @@ class GuiConfig {
     var openKey: Int = -1
 
     @Expose
+    @ConfigOption(name = "Kai Main Menu", desc = "Replace Minecraft's main menu with Kai's, with a button to join Hypixel.")
+    @io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
+    var mainMenu: Boolean = true
+
+    @Expose
     @ConfigOption(name = "Theme", desc = "Colors of the mod's menus and widgets.")
     @Accordion
     val theme: ThemeConfig = ThemeConfig()

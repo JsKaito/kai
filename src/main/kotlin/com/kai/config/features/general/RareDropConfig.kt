@@ -13,7 +13,7 @@ class RareDropConfig {
     var animation: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Sound", desc = "Sound of the animation.")
+    @ConfigOption(name = "Sound", desc = "Play a sound with the animation.")
     @ConfigEditorBoolean
     var sound: Boolean = true
 

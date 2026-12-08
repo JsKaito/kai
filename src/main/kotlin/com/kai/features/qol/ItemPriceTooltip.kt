@@ -32,6 +32,7 @@ object ItemPriceTooltip {
     private val orderAmountPattern = Regex("^(?:Order|Offer) amount: ([\\d,]+)x")
     private val sackStoredPattern = Regex("^Stored: ([\\d,.]+[kKmM]?)/")
     private val orderNamePattern = Regex("^(?:BUY|SELL) ")
+    private val experimentPattern = Regex("(?:Superpairs|Chronomatron|Ultrasequencer)")
 
     @HandleEvent
     fun onToolTip(event: ToolTipEvent) {
@@ -81,7 +82,11 @@ object ItemPriceTooltip {
         // Only worth a line when something applied to the item adds to its price
         if (result.extras < 1) return
         lines += "§6Estimated Value: §e${coins(result.total * multiplier)}$suffix"
-        if (!config.breakdown) return
+        if (!config.breakdown || result.parts.isEmpty()) return
+        if (config.breakdownOnShift && !Minecraft.getInstance().hasShiftDown()) {
+            lines += "§8Hold Shift for the breakdown"
+            return
+        }
         if (result.base > 0) lines += " §8• §7Item: §e${coins(result.base)}"
         result.parts.sortedByDescending { it.value }.forEach { lines += " §8• §7${it.label}: §e${coins(it.value)}" }
     }
@@ -92,6 +97,14 @@ object ItemPriceTooltip {
      */
     private fun itemId(stack: ItemStack, lore: List<String>): String? {
         stack.getInternalName()?.let { return it }
+        // Experiment rewards (Superpairs cards, rare books…) are menu items with no SkyBlock id: priced by name.
+        // Books may be named "Enchanted Book" with the enchantment on the first lore line
+        val screenTitle = McCompat.currentScreen()?.title?.string.orEmpty()
+        if (experimentPattern.containsMatchIn(screenTitle)) {
+            val name = stack.getCleanName()
+            val named = if (name == "Enchanted Book") lore.firstOrNull { it.isNotBlank() }?.trim() ?: name else name
+            return com.kai.features.trading.BazaarContext.productIdOf(named) ?: ItemPriceApi.idOfName(named)
+        }
         val inBazaar = lore.any { orderAmountPattern.containsMatchIn(it) } ||
             McCompat.currentScreen()?.title?.string?.contains("Bazaar") == true
         if (!inBazaar) return null
@@ -99,7 +112,7 @@ object ItemPriceTooltip {
     }
 
     /** How many items the tooltip is about: a bazaar order, a sack, or the stack. */
-    private fun amountOf(stack: ItemStack, lore: List<String>): Int {
+    fun amountOf(stack: ItemStack, lore: List<String>): Int {
         for (line in lore) {
             orderAmountPattern.find(line)?.let { match -> match.groupValues[1].replace(",", "").toIntOrNull()?.let { return it } }
             sackStoredPattern.find(line)?.let { match -> match.groupValues[1].parseNumber()?.let { return it.toInt().coerceAtLeast(1) } }

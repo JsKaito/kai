@@ -25,5 +25,6 @@ class ItemProtectionConfig {
 
     /** Unique ids (SkyBlock "uuid") of the protected items. */
     @Expose
+    @com.kai.config.core.NotInPresets
     var protectedItems: MutableSet<String> = mutableSetOf()
 }

@@ -13,21 +13,24 @@ import org.joml.Vector2i
 import org.joml.Vector2ic
 
 /**
- * Holding Alt over an item, the mouse wheel moves its tooltip up and down, so a description taller than the screen can
- * be read to the end. It starts again from the top for each item.
+ * Holding the Scroll Key (Alt by default) over an item, the mouse wheel moves its tooltip up and down, so a description taller than the screen can
+ * be read to the end (and any other one moved out of the way, even off the screen). It starts again from the top for each item.
  */
 @KaiModule
 object ScrollableTooltips {
-    private val enabled get() = Kai.config.qol.misc.scrollableTooltips
+    private val enabled get() = Kai.config.inventory.tooltips.scrollableTooltips
 
+    /** Where the tooltip is scrolled to, and where it is shown (it glides there). */
     private var offset = 0
+    private var shown = 0.0
+    private var lastFrame = 0L
     private var lastSlot: Slot? = null
     private var lastHeight = -1
 
     init {
         ScreenMouse.register(object : ScreenMouse.Handler {
             override fun onScroll(screen: Screen, x: Double, y: Double, amount: Double): Boolean {
-                if (!enabled || !Minecraft.getInstance().hasAltDown()) return false
+                if (!enabled || !McCompat.isKeyDown(Kai.config.inventory.tooltips.scrollKey)) return false
                 if (screen !is AbstractContainerScreen<*>) return false
                 val hovered = (screen as AbstractContainerScreenAccessor).`kai$getHoveredSlot`() ?: return false
                 if (!hovered.hasItem()) return false
@@ -48,16 +51,20 @@ object ScrollableTooltips {
             lastSlot = slot
             lastHeight = tooltipHeight
             offset = 0
+            shown = 0.0
         }
-        if (offset == 0 || tooltipHeight <= screenHeight - 2 * MARGIN) return position
-        // From the top of the tooltip at the top of the screen to its bottom at the bottom of the screen
-        val top = MARGIN
-        val bottom = screenHeight - tooltipHeight - MARGIN
-        val y = (position.y() + offset).coerceIn(bottom, top)
-        offset = y - position.y()
-        return Vector2i(position.x(), y)
+        val now = System.nanoTime()
+        val dt = if (lastFrame == 0L) 0.0 else ((now - lastFrame) / 1e9).coerceAtMost(0.1)
+        lastFrame = now
+        if (offset == 0 && shown == 0.0) return position
+        // It moves freely past the edges of the screen, up or down; the limit is only far enough off that a few turns
+        // of the wheel still bring it back
+        val limit = screenHeight + tooltipHeight
+        offset = offset.coerceIn(-limit, limit)
+        shown += (offset - shown) * (1 - kotlin.math.exp(-dt * 18))
+        if (kotlin.math.abs(offset - shown) < 0.5) shown = offset.toDouble()
+        return Vector2i(position.x(), position.y() + kotlin.math.round(shown).toInt())
     }
 
-    private const val STEP = 12
-    private const val MARGIN = 4
+    private const val STEP = 18
 }

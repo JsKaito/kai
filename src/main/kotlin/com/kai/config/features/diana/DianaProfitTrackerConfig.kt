@@ -13,7 +13,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class DianaProfitTrackerConfig {
     @Expose
-    @ConfigOption(name = "Enabled", desc = "Track the loot of your Griffin burrows.")
+    @ConfigOption(name = "Enabled", desc = "Track the loot of Griffin burrows.")
     @ConfigEditorBoolean
     var enabled: Boolean = true
 

@@ -114,7 +114,12 @@ class BazaarConfig {
         var enabled: Boolean = true
 
         @Expose
-        @ConfigOption(name = "Show In Menus", desc = "Also show it while a menu is open.")
+        @ConfigOption(name = "Show Outside Bazaar", desc = "Also show it when you are not in the Bazaar.")
+        @ConfigEditorBoolean
+        var outsideBazaar: Boolean = false
+
+        @Expose
+        @ConfigOption(name = "Show In Menus", desc = "With Show Outside Bazaar on, also show it while another menu is open.")
         @ConfigEditorBoolean
         var inMenus: Boolean = false
 
@@ -187,29 +192,30 @@ class BazaarConfig {
         @Expose
         @ConfigOption(
             name = "Presets",
-            desc = "Amounts, separated by commas, like §e64, 160, 1k§7.",
+            desc = "Amounts, separated by commas.",
         )
         @ConfigEditorText
         var presetList: String = "64, 160, 320, 640, 1k, 2240, 4480, 10k, 71680"
 
         /** Named amounts of some items, saved, renamed and deleted from the amount sign. */
         @Expose
+        @com.kai.config.core.NotInPresets
         var savedAmounts: MutableList<SavedAmount> = mutableListOf()
     }
 
     class SavedAmount : ObjectListEntry {
         @Expose
-        @ConfigOption(name = "Name", desc = "What the amount is for, like §eOne slayer run§7.")
+        @ConfigOption(name = "Name", desc = "What the amount is for.")
         @ConfigEditorText
         var name: String = ""
 
         @Expose
-        @ConfigOption(name = "Item", desc = "Bazaar item it is for, like §eEnchanted Coal§7.")
+        @ConfigOption(name = "Item", desc = "The bazaar item it is for.")
         @ConfigEditorText
         var item: String = ""
 
         @Expose
-        @ConfigOption(name = "Amount", desc = "The amount, like §e640§7 or §e1.5k§7.")
+        @ConfigOption(name = "Amount", desc = "The amount.")
         @ConfigEditorText
         var amount: String = ""
 
@@ -233,6 +239,7 @@ class BazaarConfig {
     class Alerts {
         /** Made, listed and deleted from the bazaar page of each product. */
         @Expose
+        @com.kai.config.core.NotInPresets
         var list: MutableList<Alert> = mutableListOf()
 
         @Expose
@@ -272,14 +279,14 @@ class BazaarConfig {
 
     class Alert : ObjectListEntry {
         @Expose
-        @ConfigOption(name = "Item", desc = "The product, as the bazaar calls it, like §eEnchanted Coal§7.")
+        @ConfigOption(name = "Item", desc = "The product, as the bazaar calls it.")
         @ConfigEditorText
         var item: String = ""
 
         @Expose
         @ConfigOption(
             name = "Watch",
-            desc = "What to watch: instant buy price, instant sell price, or how many items are available.",
+            desc = "The price or the amount to watch.",
         )
         @ConfigEditorDropdown
         var type: AlertType = AlertType.BUY_BELOW
@@ -353,6 +360,7 @@ class BazaarConfig {
         var enabled: Boolean = true
 
         @Expose
+        @com.kai.config.core.NotInPresets
         @ObjectListOption(name = "Bookmarks", desc = "Your bookmarked products.", addText = "Add Bookmark")
         var list: MutableList<Bookmark> = mutableListOf()
     }
@@ -394,18 +402,18 @@ class BazaarConfig {
         @Expose
         @ConfigOption(
             name = "Hide Progress Messages",
-            desc = "Hide messages like \"Submitting buy order...\" and \"Claiming orders...\".",
+            desc = "Hide the messages the bazaar sends while it handles an order.",
         )
         @ConfigEditorBoolean
         var hideTransient: Boolean = true
 
         @Expose
-        @ConfigOption(name = "Filled Order Shortcut", desc = "Add a §e[Go To Orders]§7 button to \"was filled!\" messages.")
+        @ConfigOption(name = "Filled Order Shortcut", desc = "Add a button that opens your orders to the messages of filled orders.")
         @ConfigEditorBoolean
         var filledShortcut: Boolean = true
 
         @Expose
-        @ConfigOption(name = "Back To Bazaar", desc = "Add a §e[Back to Bazaar]§7 button to new order messages.")
+        @ConfigOption(name = "Back To Bazaar", desc = "Add a button that opens the bazaar to the messages of new orders.")
         @ConfigEditorBoolean
         var backToBazaar: Boolean = true
     }
@@ -422,7 +430,7 @@ class BazaarConfig {
         @Expose
         @ConfigOption(
             name = "Bazaar Tax",
-            desc = "Your tax on sales, in %, like 1.125.",
+            desc = "Your tax on sales, in %.",
         )
         @ConfigEditorText
         var tax: String = "1.25"

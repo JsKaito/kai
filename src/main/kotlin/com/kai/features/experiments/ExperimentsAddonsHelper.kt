@@ -6,6 +6,7 @@ import com.kai.events.inventory.InventoryCloseEvent
 import com.kai.events.inventory.InventoryOpenEvent
 import com.kai.events.inventory.InventoryUpdatedEvent
 import com.kai.events.inventory.SlotClickEvent
+import com.kai.events.inventory.ToolTipEvent
 import com.kai.events.minecraft.PlaySoundEvent
 import com.kai.events.render.ReplaceItemEvent
 import com.kai.events.render.SlotBackgroundEvent
@@ -94,6 +95,43 @@ object ExperimentsAddonsHelper {
         ExperimentationTableApi.inAddon
 
     /** Behind the items, so numbers and counts stay in front (SkyHanni draws them in the background). */
+    /**
+     * Chronomatron and Ultrasequencer items show no tooltip (their names only get in the way); Superpairs keeps them,
+     * but not its glass panes ("Click any button!"), nor the panes of the other experiment menus.
+     */
+    @HandleEvent
+    fun onToolTip(event: ToolTipEvent) {
+        if (hidesTooltip(event.itemStack)) event.clear()
+    }
+
+    /**
+     * Whether the tooltip of [stack] is not shown at all (the menu skips it, so lines other mods add, like the mod name,
+     * do not leave a box behind).
+     */
+    @JvmStatic
+    fun hidesTooltip(stack: ItemStack): Boolean {
+        // Only while playing ("Superpairs (Metaphysical)"…): never in the Stakes menus where the tier is picked, the
+        // table, the rewards, or anywhere else (the experiment type is still remembered after leaving it)
+        if (!config.hideItemNames) return false
+        val title = com.kai.data.InventoryData.openInventoryName?.let { com.kai.utils.StringUtils.run { it.removeColor() } }?.trim() ?: return false
+        if (!gameTitle.matches(title)) return false
+        // The game's buttons and fillers: colored glass, terracotta, wool, concrete and dyes. Information items (clicks
+        // won, round, timer) and the Superpairs cards and rewards keep their tooltip
+        val path = BuiltInRegistries.ITEM.getKey(stack.item).path
+        // In Superpairs the revealed cards and the rewards are dyes, books…: only the glass of the hidden cards is a button
+        val materials = if (title.startsWith("Superpairs")) SUPERPAIRS_BUTTONS else BUTTON_MATERIALS
+        val button = materials.any { path.endsWith(it) }
+        // Unrevealed cards: "Click any button!", "Click a second button!"…
+        val prompt = stack.hoverName.string.let { it.startsWith("Click") && it.contains("button") }
+        return button || prompt
+    }
+
+    private val gameTitle = Regex("""(?:Superpairs|Chronomatron|Ultrasequencer) \(.+\)""")
+
+    private val BUTTON_MATERIALS = listOf("glass_pane", "glass", "terracotta", "wool", "concrete", "dye")
+
+    private val SUPERPAIRS_BUTTONS = listOf("glass_pane", "glass")
+
     @HandleEvent
     fun onSlotBackground(event: SlotBackgroundEvent) {
         if (!canHighlight() || !slotsInChest(event.slot, event.screen)) return
@@ -132,6 +170,10 @@ object ExperimentsAddonsHelper {
         if (!config.enabled) return
         if (event.slot == null || event.item == null || !ExperimentationTableApi.inAddon) return
         if (currentAddonPhase != HelperPhase.REPLICATE) return
+        // The experiment is still remembered after leaving it: only clicks in its own menu
+        val title = com.kai.data.InventoryData.openInventoryName?.let { com.kai.utils.StringUtils.run { it.removeColor() } }?.trim()
+        if (title == null || !gameTitle.matches(title)) return
+        if (event.slot?.container is net.minecraft.world.entity.player.Inventory) return
         event.handleChronomatronClick()
         event.handleUltrasequencerClick()
     }

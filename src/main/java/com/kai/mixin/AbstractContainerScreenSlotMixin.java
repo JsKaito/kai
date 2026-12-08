@@ -37,6 +37,13 @@ public abstract class AbstractContainerScreenSlotMixin {
         com.kai.features.qol.SlotLocking.drawLinks((AbstractContainerScreen<?>) (Object) this, graphics, mouseX, mouseY);
     }
 
+    /** No tooltip at all for slots a feature hides (lines added by other mods would still draw an empty box). */
+    @Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
+    private void kai$hideTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+        Slot hovered = ((AbstractContainerScreenAccessor) (Object) this).kai$getHoveredSlot();
+        if (hovered != null && hovered.hasItem() && !(hovered.container instanceof net.minecraft.world.entity.player.Inventory) && com.kai.features.experiments.ExperimentsAddonsHelper.hidesTooltip(hovered.getItem())) ci.cancel();
+    }
+
     @Inject(method = "extractSlot", at = @At("HEAD"))
     private void kai$slotBackground(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         SlotRenderHooks.background((AbstractContainerScreen<?>) (Object) this, graphics, slot);

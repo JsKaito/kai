@@ -8,7 +8,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 /** Small features that fit no other category. */
 class QolConfig {
     @Expose
-    @ConfigOption(name = "Visual", desc = "Fullbright and things you can hide from the screen.")
+    @ConfigOption(name = "Visual", desc = "Fullbright, dropped item glow and things you can hide from the screen.")
     @Accordion
     val visual: VisualConfig = VisualConfig()
 
@@ -27,6 +27,11 @@ class QolConfig {
         @ConfigOption(name = "Hide Hyperion Explosions", desc = "Hide the explosions of Wither Impact, yours and other players'.")
         @ConfigEditorBoolean
         var hideHyperionExplosions: Boolean = false
+
+        @Expose
+        @ConfigOption(name = "Dropped Item Glow", desc = "Outline dropped items in the color of their rarity. Coins are left out.")
+        @ConfigEditorBoolean
+        var droppedItemGlow: Boolean = false
     }
 
     @Expose
@@ -40,7 +45,7 @@ class QolConfig {
     val warpMenu: WarpMenuConfig = WarpMenuConfig()
 
     @Expose
-    @ConfigOption(name = "Misc", desc = "The Chocolate Factory and Supercraft helpers, and scrollable item descriptions.")
+    @ConfigOption(name = "Misc", desc = "Chocolate Factory and Supercraft helpers.")
     @Accordion
     val misc: MiscConfig = MiscConfig()
 
@@ -56,15 +61,15 @@ class QolConfig {
         var timeTowerReady: Boolean = true
 
         @Expose
-        @ConfigOption(name = "Supercraft From Sacks", desc = "After a Supercraft, add a button to the message that gets the item from your sacks.")
+        @ConfigOption(name = "Supercraft From Sacks", desc = "After a Supercraft, add buttons to the message that get the crafted items, or all of them, from your sacks.")
         @ConfigEditorBoolean
         var supercraftSacks: Boolean = true
-
-        @Expose
-        @ConfigOption(name = "Scrollable Tooltips", desc = "Hold Alt over an item and use the mouse wheel to move its description up and down.")
-        @ConfigEditorBoolean
-        var scrollableTooltips: Boolean = true
     }
+
+    @Expose
+    @ConfigOption(name = "Dark Auction", desc = "A timer for the Dark Auction.")
+    @Accordion
+    val darkAuction: DarkAuctionConfig = DarkAuctionConfig()
 
     @Expose
     @ConfigOption(name = "Bits", desc = "Bits and Booster Cookie helpers.")

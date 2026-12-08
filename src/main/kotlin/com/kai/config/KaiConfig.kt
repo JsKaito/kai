@@ -50,7 +50,7 @@ class KaiConfig : Config() {
     val commands: CommandsConfig = CommandsConfig()
 
     @Expose
-    @Category(name = "Auction House", desc = "Warnings for your BIN auctions.")
+    @Category(name = "Auction House", desc = "Warnings and help for your auctions and purchases.")
     val auctionHouse: com.kai.config.features.trading.AuctionHouseConfig = com.kai.config.features.trading.AuctionHouseConfig()
 
     @Expose
@@ -66,7 +66,7 @@ class KaiConfig : Config() {
     val rngAnimations: RngAnimationsConfig = RngAnimationsConfig()
 
     @Expose
-    @Category(name = "QoL", desc = "Warp menu, signs, potion effects and Bits.")
+    @Category(name = "QoL", desc = "Visual tweaks, search history, warp menu, Bits and more.")
     val qol: QolConfig = QolConfig()
 
     @Expose
@@ -98,14 +98,10 @@ class KaiConfig : Config() {
     val rift: RiftConfig = RiftConfig()
 
     @Expose
-    @Category(name = "Slayer", desc = "Slayer profit tracker.")
+    @Category(name = "Slayer", desc = "Slayer loot tracker.")
     val slayer: SlayerConfig = SlayerConfig()
 
     @Expose
     @Category(name = "Presets", desc = "Save and load sets of settings.")
     val presets: PresetsConfig = PresetsConfig()
-
-    @Expose
-    @Category(name = "Debug", desc = "Try features out: simulate drops and animations.")
-    val debug: com.kai.config.features.debug.DebugConfig = com.kai.config.features.debug.DebugConfig()
 }

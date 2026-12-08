@@ -17,6 +17,11 @@ class MiningConfig {
     val commissions: CommissionsOverlayConfig = CommissionsOverlayConfig()
 
     @Expose
+    @ConfigOption(name = "Forge", desc = "Your Forge slots on screen, and a message when they finish.")
+    @Accordion
+    val forgeHud: ForgeHudConfig = ForgeHudConfig()
+
+    @Expose
     @ConfigOption(name = "Pickaxe Ability", desc = "Your pickaxe ability cooldown.")
     @Accordion
     val pickaxeAbility: PickaxeAbilityConfig = PickaxeAbilityConfig()
@@ -32,7 +37,7 @@ class MiningConfig {
     val mineshaft: MineshaftConfig = MineshaftConfig()
 
     @Expose
-    @ConfigOption(name = "Misc", desc = "Real chest powder and the Forge message.")
+    @ConfigOption(name = "Crystal Hollows", desc = "The real powder of Crystal Hollows chests.")
     @Accordion
     val misc: MiscConfig = MiscConfig()
 
@@ -45,20 +50,15 @@ class MiningConfig {
         )
         @io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
         var actualPowder: Boolean = true
-
-        @Expose
-        @ConfigOption(name = "Forge Finished Message", desc = "Send a chat message when the Forge finishes.")
-        @ConfigEditorBoolean
-        var forgeNotification: Boolean = true
     }
 
     @Expose
-    @ConfigOption(name = "Vanguard Corpse Tracker", desc = "Track the loot of Vanguard corpses.")
+    @ConfigOption(name = "Vanguard Corpse Tracker", desc = "Track the loot of Vanguard Corpses.")
     @Accordion
     val vanguardCorpseTracker: VanguardCorpseTrackerConfig = VanguardCorpseTrackerConfig()
 
     @Expose
-    @ConfigOption(name = "Crystal Nucleus Tracker", desc = "Track the loot of Nucleus runs.")
+    @ConfigOption(name = "Crystal Nucleus Tracker", desc = "Track the loot of Crystal Nucleus runs.")
     @Accordion
     val crystalNucleusTracker: CrystalNucleusTrackerConfig = CrystalNucleusTrackerConfig()
 

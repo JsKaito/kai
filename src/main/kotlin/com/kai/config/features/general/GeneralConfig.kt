@@ -9,7 +9,12 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class GeneralConfig {
     @Expose
-    @ConfigOption(name = "Ironman Mode", desc = "Use NPC prices instead of the Bazaar.")
+    @ConfigOption(name = "Language", desc = "The language of the mod.")
+    @ConfigEditorDropdown
+    var language: com.kai.utils.Lang.Language = com.kai.utils.Lang.Language.ENGLISH
+
+    @Expose
+    @ConfigOption(name = "Ironman Mode", desc = "Use NPC prices everywhere, and hide bazaar and auction prices.")
     @ConfigEditorBoolean
     var ironmanMode: Boolean = false
 

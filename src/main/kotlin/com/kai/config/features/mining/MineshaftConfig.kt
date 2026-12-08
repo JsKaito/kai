@@ -15,8 +15,8 @@ class MineshaftConfig {
     @Expose
     @ConfigOption(
         name = "Mineshaft Info",
-        desc = "When you enter a mineshaft, say its type, the corpses in it and how many keys you have for each. Keys are " +
-            "counted in your inventory, sacks, Ender Chest and backpacks; open those once so they are known.",
+        desc = "When you enter a mineshaft, show its type, its corpses and your keys for each. Keys are counted in your " +
+            "inventory, sacks, Ender Chest and backpacks once you open them.",
     )
     @ConfigEditorBoolean
     var mineshaftInfo: Boolean = true

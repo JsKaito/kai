@@ -16,7 +16,7 @@ class ChestValueConfig {
     var enabled: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Item To Show", desc = "How many items are listed.")
+    @ConfigOption(name = "Items Shown", desc = "How many items are listed.")
     @ConfigEditorSlider(minValue = 0f, maxValue = 54f, minStep = 1f)
     var itemToShow: Int = 15
 
@@ -24,6 +24,11 @@ class ChestValueConfig {
     @ConfigOption(name = "Ignore Soulbound", desc = "Don't count Soulbound items.")
     @ConfigEditorBoolean
     var ignoreSoulbound: Boolean = false
+
+    @Expose
+    @ConfigOption(name = "In Storage", desc = "Also show it in the Ender Chest pages and backpacks of /storage.")
+    @ConfigEditorBoolean
+    var inStorage: Boolean = false
 
     @Expose
     @ConfigOption(name = "Show Stacks", desc = "Show the item icon before its name.")

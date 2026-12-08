@@ -74,7 +74,14 @@ object BazaarOrders {
         @Expose var undercutBy: Double = 0.0
         @Expose var ordersAhead: Int = 0
         @Expose var itemsAhead: Long = 0
+
+        /** Other orders at the same price (and their items), when matched. */
+        @Expose var ordersMatched: Int = 0
+        @Expose var itemsMatched: Long = 0
         @Expose var notified: Status = Status.UNKNOWN
+
+        /** Items or coins of it are waiting to be claimed (a green dot), until they are claimed. */
+        @Expose var toClaim: Boolean = false
 
         /** Checked since the game started: what it was before is known, so a change of it is news. */
         var checkedLive: Boolean = false
@@ -145,6 +152,7 @@ object BazaarOrders {
                 it.filledAmount = read.filledAmount
                 it.filled = read.filled
                 it.expired = read.expired
+                it.toClaim = read.toClaim
             } ?: read
             seen += order
             bySlot[slot] = order
@@ -183,6 +191,7 @@ object BazaarOrders {
         } else {
             lore.firstNotNullOfOrNull { filledLorePattern.find(it) }?.groupValues?.get(1)?.parseNumber()?.toInt() ?: 0
         }
+        order.toClaim = lore.any { it.contains("to claim", ignoreCase = true) }
         return order
     }
 
@@ -209,7 +218,7 @@ object BazaarOrders {
                 val cancelled = lastCancelled?.takeIf { !it.second.isEmpty }
                 if (event.slotId == reopenSlot && cancelled != null && free(event.item ?: ItemStack.EMPTY)) {
                     event.cancel()
-                    ChatUtils.sendMessageToServer("/bz ${cancelled.first}")
+                    ChatUtils.sendMessageToServer("/bz ${with(com.kai.utils.StringUtils) { cancelled.first.removeItemSymbol() }}")
                     return
                 }
                 val stack = event.item ?: return
@@ -241,7 +250,14 @@ object BazaarOrders {
     }
 
     /** What the buy order whose options are open still has to fill. */
-    private fun leftToFill(): Int? = lastOpened?.takeIf { it.buy && it.remaining > 0 }?.remaining
+    private fun leftToFill(): Int? {
+        // Hypixel's own count in Cancel Order ("from 2,931x missing items"): the saved order can be behind it
+        val cancel = com.kai.data.InventoryData.openInventoryItems.values.firstOrNull { it.getCleanName().trim() == "Cancel Order" }
+        val lore = cancel?.getCleanLore()?.joinToString(" ") { it.trim() }
+        Regex("""from ([\d,]+)x missing items""").find(lore.orEmpty())?.groupValues?.get(1)?.replace(",", "")?.toIntOrNull()
+            ?.let { return it.takeIf { left -> left > 0 } }
+        return lastOpened?.takeIf { it.buy && it.remaining > 0 }?.remaining
+    }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: ChatMessageEvent) {
@@ -274,6 +290,7 @@ object BazaarOrders {
                 ?: return
             order.filled = true
             order.filledAmount = order.amount
+            order.toClaim = true
             return
         }
         claimedBoughtPattern.find(message)?.let { claimed(list, true, it.groupValues[2]) }
@@ -308,7 +325,7 @@ object BazaarOrders {
         val order = list.firstOrNull { it.productId == product && it.buy == buy && !it.open }
             ?: list.firstOrNull { it.productId == product && it.buy == buy && it.filledAmount > 0 }
             ?: return
-        if (!order.open) list.remove(order)
+        if (!order.open) list.remove(order) else order.toClaim = false
     }
 
     /** A cancelled order: gone from your orders, and shown left of the arrow of the orders menu. */
@@ -353,6 +370,7 @@ object BazaarOrders {
         var itemsAhead = 0L
         var best: Double? = null
         var othersAtMine = 0
+        var itemsAtMine = 0L
         for (level in book) {
             val better = if (order.buy) level.price > order.price + EPSILON else level.price < order.price - EPSILON
             when {
@@ -368,12 +386,16 @@ object BazaarOrders {
                 abs(level.price - order.price) < EPSILON -> {
                     if (best == null) best = level.price
                     othersAtMine = level.orders - mineAt(level, includeSelf = true).coerceAtLeast(1)
+                    // Their share of the items at your price, for the matched alert
+                    if (othersAtMine > 0) itemsAtMine = level.amount * othersAtMine / level.orders.coerceAtLeast(1)
                 }
                 else -> break
             }
         }
         order.ordersAhead = ordersAhead
         order.itemsAhead = itemsAhead
+        order.ordersMatched = othersAtMine.coerceAtLeast(0)
+        order.itemsMatched = itemsAtMine
         order.status = when {
             best == null -> Status.TOP
             ordersAhead > 0 -> Status.UNDERCUT
@@ -434,11 +456,13 @@ object BazaarOrders {
         if (sameItem) return
         val text = when (status) {
             Status.UNDERCUT -> {
-                "§cYour ${order.typeName} for §6${order.amount.addSeparators()}x ${order.name} §c(${coins(order.price)}) was " +
+                "§cYour ${order.typeName} for §6${order.amount.addSeparators()}x ${order.name.trim()} §cwas " +
                     "undercut by §e${coins(order.undercutBy)} §7(${order.itemsAhead.addSeparators()} items in ${order.ordersAhead} " +
                     "order${if (order.ordersAhead == 1) "" else "s"})"
             }
-            else -> "§eYour ${order.typeName} for §6${order.amount.addSeparators()}x ${order.name} §e(${coins(order.price)}) was matched"
+            else -> "§eYour ${order.typeName} for §6${order.amount.addSeparators()}x ${order.name.trim()} §ewas matched" +
+                if (order.ordersMatched > 0) " §7(${order.itemsMatched.addSeparators()} items in ${order.ordersMatched} " +
+                    "order${if (order.ordersMatched == 1) "" else "s"})" else ""
         }
         alert(order, text)
     }
@@ -498,7 +522,7 @@ object BazaarOrders {
             when (order.status) {
                 Status.UNKNOWN -> event.addLine("§8Checking the order book…")
                 Status.TOP -> event.addLine("§a§lTOP ${if (order.buy) "ORDER" else "OFFER"}")
-                Status.MATCHED -> event.addLine("§e§lMATCHED §7(someone else has your price)")
+                Status.MATCHED -> event.addLine("§e§lMATCHED")
                 Status.UNDERCUT -> {
                     event.addLine("§c§lUNDERCUT §cby §e${coins(order.undercutBy)} coins")
                     event.addLine(
@@ -570,10 +594,22 @@ object BazaarOrders {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onSlotForeground(event: SlotForegroundEvent) {
+        // A green dot on orders with something to claim
+        if (BazaarContext.menu == BazaarContext.Menu.ORDERS && event.inMenu && config.ordersMenu.statusLore) {
+            if (slotOrders[event.slot.index]?.toClaim == true) claimDot(event.context, event.slot.x + 11, event.slot.y)
+            return
+        }
         if (BazaarContext.menu != BazaarContext.Menu.MAIN || !config.ordersMenu.claimable || !event.inMenu) return
         if (!hasClaimable(event.stack)) return
         val font = net.minecraft.client.Minecraft.getInstance().font
         event.context.text(font, "§6§l!", event.slot.x + 12, event.slot.y - 1, -1, true)
+    }
+
+    /** A small round green dot of 5x5 pixels at [x], [y]. */
+    private fun claimDot(context: GuiGraphicsExtractor, x: Int, y: Int) {
+        context.fill(x + 1, y, x + 4, y + 5, 0xFF1E7A1E.toInt())
+        context.fill(x, y + 1, x + 5, y + 4, 0xFF1E7A1E.toInt())
+        context.fill(x + 1, y + 1, x + 4, y + 4, 0xFF55FF55.toInt())
     }
 
     private fun hasClaimable(stack: ItemStack): Boolean {
@@ -608,7 +644,7 @@ object BazaarOrders {
                 else -> "§8…"
             }
             lines += OverlayLine(
-                "$side §f${order.name}",
+                "$side ${if (order.toClaim) "§a● " else ""}§f${order.name}",
                 cells = listOf(OverlayCell("§7${order.remaining.addSeparators()}x"), OverlayCell("§e${coins(order.price)}"), OverlayCell(state)),
             )
         }
@@ -645,17 +681,18 @@ object BazaarOrders {
     @HandleEvent
     fun onGuiRender(event: GuiRenderEvent) {
         // Always, also with the chat or another screen open; menus draw it themselves (below)
+        if (!config.hud.outsideBazaar) return
         if (McCompat.currentScreen() !is net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*>) renderHud(event.context)
     }
 
     @HandleEvent
     fun onContainerRender(event: ContainerRenderEvent) {
-        if (BazaarContext.inBazaar || config.hud.inMenus) renderHud(event.context)
+        if (BazaarContext.inBazaar || (config.hud.outsideBazaar && config.hud.inMenus)) renderHud(event.context)
     }
 
     @HandleEvent
     fun onInventoryRender(event: InventoryRenderEvent) {
-        if (config.hud.inMenus) renderHud(event.context)
+        if (config.hud.outsideBazaar && config.hud.inMenus) renderHud(event.context)
     }
 
     private fun coins(value: Double) = BazaarContext.coins(value)

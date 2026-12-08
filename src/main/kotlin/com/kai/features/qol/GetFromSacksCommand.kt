@@ -68,6 +68,14 @@ object GetFromSacksCommand {
     private var optionsNames: Any? = null
     private var optionsCache: Map<String, String> = emptyMap()
 
+    /** Whether the item called [name] fits in a sack; true while the sack list is not downloaded yet. */
+    fun fitsInSack(name: String): Boolean {
+        val ids = sackIds
+        if (ids.isEmpty()) return true
+        val id = ItemPriceApi.idOfName(name) ?: name.trim().uppercase().replace(' ', '_')
+        return ids.any { it.replace('-', ':') == id }
+    }
+
     /** The suggestions for the item, for [TabCompletion]. */
     fun suggestions(): List<String> = options().keys.sorted()
 
@@ -91,8 +99,10 @@ object GetFromSacksCommand {
 
     /** "ENCHANTED_COAL 64" is sent as "/gfs ENCHANTED COAL 64"; anything else goes as typed. */
     private fun send(arguments: String) {
-        val words = arguments.trim().split(' ')
-        var item = arguments.trim()
+        // Without the symbol in front of gemstones, which /gfs does not know
+        val clean = with(com.kai.utils.StringUtils) { arguments.removeItemSymbol() }
+        val words = clean.split(' ')
+        var item = clean
         if (words.size >= 2) {
             val raw = words.dropLast(1).joinToString(" ")
             val real = raw.replace('_', ' ')
