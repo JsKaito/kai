@@ -12,6 +12,11 @@ class InventoryConfig {
     val inventoryButtons: InventoryButtonsConfig = InventoryButtonsConfig()
 
     @Expose
+    @ConfigOption(name = "Equipment", desc = "Your equipment to the right of your inventory.")
+    @Accordion
+    val equipment: EquipmentDisplayConfig = EquipmentDisplayConfig()
+
+    @Expose
     @ConfigOption(name = "Item Prices", desc = "Show item prices in tooltips.")
     @Accordion
     val itemPrices: ItemPricesConfig = ItemPricesConfig()

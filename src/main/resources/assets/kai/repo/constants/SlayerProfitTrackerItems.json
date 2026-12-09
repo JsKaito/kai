@@ -159,8 +159,30 @@
           { "id": "GRIZZLY_BAIT", "name": "Grizzly Salmon", "amount": "1", "chance": "0.1%" },
           { "id": "OVERFLUX_CAPACITOR", "name": "Overflux Capacitor", "amount": "1", "chance": "0.075%" },
           { "id": "DYE_CELESTE", "name": "Celeste Dye", "amount": "1", "chance": "0.0004%" }
+        ],
+        "5": [
+          { "id": "WOLF_TOOTH", "name": "Wolf Tooth", "amount": "32-64", "chance": "100%" },
+          { "id": "HAMSTER_WHEEL", "name": "Hamster Wheel", "amount": "4", "chance": "5%" },
+          { "id": "SPIRIT_RUNE;1", "name": "Spirit Rune", "amount": "1", "chance": "0.25%" },
+          { "id": "FURBALL", "name": "Furball", "amount": "1", "chance": "1%" },
+          { "id": "CRITICAL;6", "name": "Enchanted Book (Critical VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "BUTCHER;6", "name": "Enchanted Book (Butcher VI)", "amount": "1", "chance": "0.25%" },
+          { "id": "RED_CLAW_EGG", "name": "Red Claw Egg", "amount": "1", "chance": "0.2%" },
+          { "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1", "name": "Paragon Shard", "amount": "1", "chance": "0.2%" },
+          { "id": "SLAYENT_RING", "name": "Slayen't Ring", "amount": "1", "chance": "0.15%" },
+          { "id": "COUTURE_RUNE;1", "name": "Couture Rune", "amount": "1", "chance": "0.15%" },
+          { "id": "OVERFLUX_CAPACITOR", "name": "Overflux Capacitor", "amount": "1", "chance": "0.1%" },
+          { "id": "BOWL_OF_FRESH_AIR", "name": "Bowl of Fresh Air", "amount": "1", "chance": "0.1%" },
+          { "id": "GRIZZLY_BAIT", "name": "Grizzly Salmon", "amount": "1", "chance": "0.1%" },
+          { "id": "GOLDEN_TOOTH", "name": "Golden Tooth", "amount": "1", "chance": "10%" },
+          { "id": "EVER_REGENERATING_HEART", "name": "Ever Regenerating Heart", "amount": "1", "chance": "0.15%" },
+          { "id": "NATURE_SPIRIT", "name": "Nature Spirit", "amount": "1", "chance": "0.075%" },
+          { "id": "POINTY_EYE", "name": "Pointy Eye", "amount": "1", "chance": "0.075%" },
+          { "id": "SOUL_OF_THE_OMEGA", "name": "Soul of the Omega", "amount": "1", "chance": "0.03%" },
+          { "id": "PLASMA_NUCLEUS", "name": "Plasma Nucleus", "amount": "1", "chance": "0.02%" },
+          { "id": "DYE_CELESTE", "name": "Celeste Dye", "amount": "1", "chance": "0.001%" }
         ]
-}
+      }
     },
     "Voidgloom Seraph": {
       "source": "https://hypixelskyblock.minecraft.wiki/w/Voidgloom_Seraph",

@@ -63,6 +63,10 @@ class ProfileSpecificStorage {
     @Expose
     val slayerProfitTrackers: MutableMap<String, SlayerProfitTracker.Data> = mutableMapOf()
 
+    /** Boss drops learned from the chat that the bundled list did not have yet: slayer name -> item ids. */
+    @Expose
+    val learnedSlayerDrops: MutableMap<String, MutableSet<String>> = mutableMapOf()
+
     /** What the slayer RNG Meter profit learned from playing: meter gain and spawn cost per slayer tier. */
     @Expose
     val slayerRngMeter: SlayerRngMeterProfit.Data = SlayerRngMeterProfit.Data()

@@ -21,6 +21,20 @@ class CommissionsOverlayConfig {
     var progressBar: Boolean = true
 
     @Expose
+    @ConfigOption(name = "Highlight Completed", desc = "Mark in green the completed commissions in the Commissions menu.")
+    @ConfigEditorBoolean
+    var highlightCompleted: Boolean = true
+
+    @Expose
+    @ConfigOption(
+        name = "Glacite Tunnels Route",
+        desc = "In the Glacite Tunnels, when a commission asks you to mine something (a gemstone like Peridot, Umber, " +
+            "Tungsten, Mithril...), show a waypoint at the closest place to mine it and a line along the way.",
+    )
+    @ConfigEditorBoolean
+    var route: Boolean = false
+
+    @Expose
     @ConfigLink(owner = CommissionsOverlayConfig::class, field = "enabled")
     val position: Position = Position(5, 150)
 }

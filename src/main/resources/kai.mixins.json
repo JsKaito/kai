@@ -26,7 +26,7 @@
     "CommandDispatcherMixin",
     "SoundEngineMixin",
     "TooltipPositionerMixin",
-    "TitleScreenMixin"
+    "GuiGraphicsExtractorTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1

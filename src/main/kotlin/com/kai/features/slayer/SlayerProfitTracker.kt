@@ -28,6 +28,7 @@ import com.kai.utils.ChatUtils
 import com.kai.utils.RegexUtils.matchMatcher
 import com.kai.utils.SimpleTimeMark
 import com.kai.utils.StringUtils.addSeparators
+import com.kai.utils.StringUtils.removeColor
 import com.kai.utils.TimeUtils
 import com.kai.utils.repopatterns.RepoPattern
 import com.kai.utils.tracker.ItemTracker
@@ -55,6 +56,13 @@ object SlayerProfitTracker {
     private val autoSlayerBankPattern by RepoPattern.pattern(
         "slayer.autoslayer.bank",
         "Took (?<coins>.+) coins from your bank for auto-slayer\\.\\.\\.",
+    )
+
+    // REGEX-TEST: RARE DROP! Hamster Wheel (+25% ✯ Magic Find)
+    // REGEX-TEST: VERY RARE DROP! Packmaster Shard
+    private val bossDropChatPattern by RepoPattern.pattern(
+        "slayer.chat.bossdrop",
+        "(?:[A-Z]+ )*DROP! (?<item>.+?)(?: \\(\\+.*)?",
     )
 
     private const val DROPS_FILE = "SlayerProfitTrackerItems"
@@ -150,6 +158,28 @@ object SlayerProfitTracker {
         return drops
     }
 
+    /** Boss drops the slayer quest gave that the list does not know yet (new items Hypixel adds), see [learnDrop]. */
+    private fun allowed(type: SlayerType): Set<String> =
+        allowedDrops[type].orEmpty() + ProfileStorageData.profileSpecific?.learnedSlayerDrops?.get(type.displayName).orEmpty()
+
+    /** The last "RARE DROP! <item>" line of the chat: the name and when it came. */
+    private var lastDropMessage: Pair<String, SimpleTimeMark>? = null
+
+    /**
+     * New boss drops add themselves: the chat announces a drop ("RARE DROP! Packmaster Shard") and a moment later the
+     * item arrives, so an item with that name the list does not know is a drop of this slayer, and from then on it is
+     * tracked (saved per profile). Only while the right slayer is being done in its own area.
+     */
+    private fun learnDrop(type: SlayerType, event: ItemAddEvent): Boolean {
+        val (name, time) = lastDropMessage ?: return false
+        if (time.passedSince() > LEARN_WINDOW || event.name.removeColor().trim() != name) return false
+        val storage = ProfileStorageData.profileSpecific ?: return false
+        storage.learnedSlayerDrops.getOrPut(type.displayName) { mutableSetOf() }.add(event.id)
+        ConfigManager.saveStorage()
+        Kai.logger.info("Learned a new ${type.displayName} drop: ${event.id}")
+        return true
+    }
+
     /** One tracker per slayer (all tiers together), keyed by the slayer name like "Tarantula Broodfather". */
     private val trackers = mutableMapOf<SlayerType, ItemTracker<Data>>()
 
@@ -186,7 +216,7 @@ object SlayerProfitTracker {
     /** Opens the item editor with a page per slayer, starting at the active one. */
     fun openEditor() {
         val pages = SlayerType.entries.map { type ->
-            TrackerEditScreen.Page(type.displayName, { allowedDrops[type].orEmpty() }, { totalData(type) })
+            TrackerEditScreen.Page(type.displayName, { allowed(type) }, { totalData(type) })
         }
         TrackerEditScreen.open("Slayer Trackers", pages, SlayerType.entries.indexOf(SlayerApi.activeType).coerceAtLeast(0))
     }
@@ -208,7 +238,7 @@ object SlayerProfitTracker {
     fun onItemAdd(event: ItemAddEvent) {
         if (!isEnabled()) return
         val type = SlayerApi.activeType ?: return
-        if (event.id !in allowedDrops[type].orEmpty()) return
+        if (event.id !in allowed(type) && !learnDrop(type, event)) return
         getTracker()?.addItem(event.id, event.name, event.amount)
         showRareDrop(event.id)
     }
@@ -238,6 +268,9 @@ object SlayerProfitTracker {
     @HandleEvent
     fun onChat(event: ChatMessageEvent) {
         if (!typeEnabled()) return
+        bossDropChatPattern.matchMatcher(event.cleanMessage) {
+            lastDropMessage = group("item").trim() to SimpleTimeMark.now()
+        }
         autoSlayerBankPattern.matchMatcher(event.cleanMessage) {
             val coins = parseShortNumber(group("coins")) ?: return@matchMatcher
             getTracker()?.modify { it.spawnCosts -= coins.toLong() }
@@ -384,6 +417,7 @@ object SlayerProfitTracker {
         return (if (multiplier == 1.0) clean else clean.dropLast(1)).toDoubleOrNull()?.times(multiplier)
     }
 
+    private val LEARN_WINDOW = 15.seconds
     private const val MAX_MOB_COINS = 100_000.0
     private const val MAX_SPAWN_COST = -350_000.0
     private val AFK_TIMEOUT = 60.seconds

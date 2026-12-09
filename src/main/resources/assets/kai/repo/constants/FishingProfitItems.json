@@ -143,7 +143,14 @@
       "FISH_THE_FISH",
       "SWAMP_THE_FISH",
       "PLASMA",
-      "INK_SPLAT"
+      "INK_SPLAT",
+      "SOGGY_SKULL",
+      "LEECH_SUCKER",
+      "ENDSTONE_ROSE",
+      "GLISTENING_SCALE",
+      "HYDRA_HEART",
+      "ENCHANTED_COOKED_FISH",
+      "MASSIVE_DOLPHIN_CHARM"
     ],
     "Lava": [
       "MAGMA_FISH",
@@ -271,7 +278,8 @@
       "GREEN_GIFT",
       "PROSPERITY;1",
       "DYE_ICEBERG",
-      "PARTY_GIFT"
+      "PARTY_GIFT",
+      "ESSENCE_ICE"
     ],
     "Spooky Festival": [
       "GREEN_CANDY",
@@ -421,7 +429,9 @@
       "CONDENSED_WATER_LILY",
       "SNAKE_EYES",
       "ATTRIBUTE_SHARD_AQUATIC_RESISTANCE;1",
-      "ATTRIBUTE_SHARD_COMPOST_SPEED;1"
+      "ATTRIBUTE_SHARD_COMPOST_SPEED;1",
+      "RAW_FISH-3",
+      "ENCHANTED_PUFFERFISH"
     ],
     "Lotus Atoll": [
       "LOTUS",
@@ -432,7 +442,9 @@
       "ENCHANTED_GOLD_BLOCK",
       "UNLUCKY_DOUBLOON",
       "FROGCOIN",
-      "REVERSE_REFORGE_STONE_CORE"
+      "REVERSE_REFORGE_STONE_CORE",
+      "SPONGE",
+      "ENCHANTED_SPONGE"
     ],
     "Trophy Frog": [
       "COMMON_FROG_BRONZE",

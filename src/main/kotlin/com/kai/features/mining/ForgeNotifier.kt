@@ -200,14 +200,18 @@ object ForgeNotifier {
     /** In the Forge menu, every item being forged shows its time left, or that it can be claimed. */
     private fun readMenu(event: InventoryEvent) {
         if (!enabled || event.cleanInventoryName != "The Forge") return
-        // Only once the menu has its items (not while it is still loading)
-        if (event.items.size < 9) return
+        // Only once the whole menu is there: while it loads it has some items but not the Close button yet, and a read
+        // of half a Forge would take the slots it does not show for claimed ones
+        if (event.items.values.none { it.hoverName.string.removeColor().trim() == "Close" }) return
         val seen = mutableListOf<Pair<String, Long>>()
         for ((_, stack) in event.items.entries.sortedBy { it.key }) {
+            val name = stack.hoverName.string.removeColor().trim()
+            // The buttons ("Claim All"...) are not forged items
+            if (name.startsWith("Claim", ignoreCase = true) || name == "Close") continue
             val lore = stack.getCleanLore().map { it.trim() }
             val left = lore.firstNotNullOfOrNull { line -> menuTimePattern.matchMatcher(line) { parseTime(group("time")) } }
-                ?: if (lore.any { it.contains("to claim", ignoreCase = true) }) 0L else continue
-            seen += stack.hoverName.string.removeColor().trim() to left
+                ?: if (lore.any { it.startsWith("Click to claim", ignoreCase = true) }) 0L else continue
+            seen += name to left
         }
         sync(seen, fromMenu = true)
     }

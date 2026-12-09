@@ -48,6 +48,9 @@
   }
  },
  "inventory": {
+  "equipment": {
+   "enabled": true
+  },
   "inventoryButtons": {
    "buttonsPerRow": 8,
    "buttons": [
@@ -470,6 +473,7 @@
   "commissions": {
    "enabled": false,
    "progressBar": false,
+   "route": false,
    "position": {
     "x": 35,
     "y": 140,
@@ -643,6 +647,10 @@
   }
  },
  "slayer": {
+  "svenSolver": {
+   "enabled": true,
+   "line": true
+  },
   "profitTracker": {
    "revenant": true,
    "tarantula": true,

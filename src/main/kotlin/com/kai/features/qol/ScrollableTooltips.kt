@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.world.inventory.Slot
-import org.joml.Vector2i
 import org.joml.Vector2ic
 
 /**
@@ -41,7 +40,19 @@ object ScrollableTooltips {
         })
     }
 
-    /** The tooltip's place [position], moved by the scroll when it is taller than the screen. */
+    /**
+     * How far down the tooltip is drawn now (negative: up). It is applied to the whole drawing of the tooltip (see
+     * GuiGraphicsExtractorTooltipMixin) and not to its position, because mods like Stfu clamp the position to the screen.
+     */
+    @JvmStatic
+    fun shift(): Float {
+        if (!enabled || shown == 0.0) return 0f
+        val screen = McCompat.currentScreen() as? AbstractContainerScreen<*> ?: return 0f
+        val slot = (screen as AbstractContainerScreenAccessor).`kai$getHoveredSlot`()
+        return if (slot != null && slot === lastSlot) shown.toFloat() else 0f
+    }
+
+    /** Keeps the scroll up to date each frame a tooltip is placed; the tooltip itself is moved by [shift]. */
     @JvmStatic
     fun adjust(position: Vector2ic, screenHeight: Int, tooltipWidth: Int, tooltipHeight: Int): Vector2ic {
         if (!enabled) return position
@@ -63,7 +74,7 @@ object ScrollableTooltips {
         offset = offset.coerceIn(-limit, limit)
         shown += (offset - shown) * (1 - kotlin.math.exp(-dt * 18))
         if (kotlin.math.abs(offset - shown) < 0.5) shown = offset.toDouble()
-        return Vector2i(position.x(), position.y() + kotlin.math.round(shown).toInt())
+        return position
     }
 
     private const val STEP = 18

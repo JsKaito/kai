@@ -11,6 +11,7 @@
         "issues": "https://github.com/JsKaito/kai/issues"
     },
     "license": "LGPL-2.1-only",
+    "icon": "assets/kai/icon.png",
     "environment": "client",
     "entrypoints": {
         "client": [

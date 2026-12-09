@@ -57,6 +57,13 @@ save, share and load whole sets of settings. The mod is in English and Spanish.
 - Commissions overlay, pickaxe ability cooldown, Mining Events and Actual Powder.
 - Heart of the Mountain and Forest helpers, a Forge HUD and an alert when something finishes forging.
 - Mineshafts: type, corpses and keys, and sharing corpses with your party.
+- Glacite Tunnels route (off by default): when a commission asks you to mine something, a waypoint and a line along the
+  tunnels to the closest place to mine it.
+
+### Slayer
+- Profit trackers for every slayer, including Sven tier V. New boss drops are learned from the chat and counted from
+  then on.
+- Sven tier V solver: highlights the Alpha Chief the boss possesses.
 
 ### Fishing, Garden and Rift
 - Bite alert with a countdown, stuck bobber warning, and rare sea creature alerts.
@@ -67,6 +74,7 @@ save, share and load whole sets of settings. The mod is in English and Spanish.
 - A 3D map of every island and the Rift instead of the Fast Travel menu: click an island to warp there.
 
 ### Inventory and quality of life
+- Your equipment (necklace, cloak, belt and gloves) in a panel to the right of the inventory.
 - Inventory buttons, item protection, slot locking and binding, rarity backgrounds and chest value.
 - Scrollable tooltips, missing enchantments on Shift, museum donation status, enchant colors and dropped item glow.
 - Aliases, key shortcuts and automatic chat replies.

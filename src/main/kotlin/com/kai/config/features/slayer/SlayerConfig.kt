@@ -9,4 +9,9 @@ class SlayerConfig {
     @ConfigOption(name = "Profit Tracker", desc = "Track the loot of slayer bosses.")
     @Accordion
     val profitTracker: SlayerProfitTrackerConfig = SlayerProfitTrackerConfig()
+
+    @Expose
+    @ConfigOption(name = "Sven T5 Solver", desc = "Shows which Alpha Chief of Sven Packmaster tier V is possessed.")
+    @Accordion
+    val svenSolver: SvenSolverConfig = SvenSolverConfig()
 }

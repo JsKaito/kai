@@ -7,6 +7,7 @@ import com.kai.data.TabListData
 import com.kai.events.inventory.InventoryOpenEvent
 import com.kai.events.render.GuiRenderEvent
 import com.kai.events.render.InventoryRenderEvent
+import com.kai.events.render.SlotBackgroundEvent
 import com.kai.module.KaiModule
 import com.kai.ui.OverlayCell
 import com.kai.ui.OverlayLine
@@ -31,7 +32,16 @@ import kotlin.math.roundToInt
 object CommissionsOverlay {
     private val config get() = Kai.config.mining.commissions
 
-    private data class Commission(val name: String, val percent: Double, val done: Boolean)
+    /** Completed commissions in green in the Commissions menu. */
+    @HandleEvent
+    fun onSlotBackground(event: SlotBackgroundEvent) {
+        if (!config.highlightCompleted || !SkyBlockUtils.inSkyBlock) return
+        if (event.slot.container is net.minecraft.world.entity.player.Inventory) return
+        if (event.screen.title.string != "Commissions" || event.slot.item.isEmpty) return
+        if (event.slot.item.getCleanLore().any { it.trim() == "COMPLETED" }) event.highlight(0x8055FF55.toInt())
+    }
+
+    internal data class Commission(val name: String, val percent: Double, val done: Boolean)
 
     // Mithril Miner: 45% / Mithril Miner: 45.5% / Goblin Slayer: DONE
     private val tabLinePattern = Regex("(?<name>[A-Za-z0-9' -]+): (?:(?<percent>[\\d.]+)%|(?<done>DONE))")
@@ -40,7 +50,7 @@ object CommissionsOverlay {
     private val goalNumberPattern = Regex("(?<!\\d)(\\d[\\d,]*)(?![\\d.]*%)")
 
     /** The Commissions widget of the tab list. */
-    private fun readCommissions(): List<Commission> {
+    internal fun readCommissions(): List<Commission> {
         val lines = TabListData.cleanLines
         val start = lines.indexOfFirst { it == "Commissions:" }
         if (start < 0) return emptyList()

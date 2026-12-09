@@ -29,13 +29,14 @@ These mods gave the idea for a feature, or the way it looks or works. Kai's vers
 - **[BtrBz](https://github.com/LutzLuca/BtrBz)**: bazaar orders, alerts, bookmarks, chat, daily limit, order
   protection and essence prices.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates)**: slot locking and raw craft cost.
+- **[CaribouStonks](https://github.com/Siroz555/CaribouStonks)** (LGPL-3.0): the idea and tuning numbers of the Sven T5 Alpha Chief solver (own implementation).
 - **[Fancy Warp Menu](https://github.com/TirelessTraveler/FancyWarpMenu)**: the warp menu's layout.
 
 ## Data and assets
 
 - **[NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)**: recipes, item data, sacks,
   enchants, Abiphone contacts and item icons, downloaded while playing.
-- **[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)**: enchant data.
+- **[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)**: enchant data and the Glacite Tunnels graph of the commission route.
 - **[Hypixel SkyBlock Wiki](https://hypixelskyblock.minecraft.wiki)**: island renders of the warp menu and item icons
   (CC BY-NC-SA 3.0), see `assets/kai/warpmenu/CREDITS.txt`.
 - **[Fancy Warp Menu](https://github.com/TirelessTraveler/FancyWarpMenu)**: the Dungeon Hub render (MIT, render by
